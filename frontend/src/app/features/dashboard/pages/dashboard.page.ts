@@ -8,12 +8,8 @@ import { TranslatePipe } from '@core/i18n/translate.pipe';
 @Component({
   selector: 'pp-dashboard-page',
   imports: [TranslatePipe],
-  template: `
-    <section class="rounded-2xl border border-border bg-surface p-8">
-      <h1 class="text-2xl font-bold text-ink">{{ 'dashboard.title' | t }}</h1>
-      <p class="mt-2 text-sm text-muted">{{ 'dashboard.placeholderNote' | t }}</p>
-    </section>
-  `,
+  templateUrl: './dashboard.page.html',
+  styleUrl: './dashboard.page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DashboardPage {}
