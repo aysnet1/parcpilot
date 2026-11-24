@@ -1,0 +1,55 @@
+name: Frontend CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    name: Test, build, and run frontend
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+        working-directory: frontend
+
+      - name: Run unit tests
+        run: npm test -- --watch=false
+        working-directory: frontend
+
+      - name: Build production app
+        run: npm run build
+        working-directory: frontend
+
+      - name: Run app and smoke-test HTTP response
+        run: |
+          set -euo pipefail
+          npm start -- --host 127.0.0.1 > /tmp/parcpilot-frontend.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+
+          for attempt in {1..30}; do
+            if curl --silent --fail http://127.0.0.1:4200/ >/dev/null 2>&1; then
+              echo "Frontend server responded successfully."
+              exit 0
+            fi
+            sleep 2
+          done
+
+          cat /tmp/parcpilot-frontend.log
+          exit 1
+        working-directory: frontend
