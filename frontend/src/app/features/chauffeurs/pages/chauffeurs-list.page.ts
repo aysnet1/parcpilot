@@ -8,11 +8,8 @@ import { TranslatePipe } from "@core/i18n/translate.pipe";
 @Component({
   selector: "pp-chauffeurs-list-page",
   imports: [TranslatePipe],
-  template: `
-    <section class="rounded-2xl border border-border bg-surface p-8">
-      <h1 class="text-2xl font-bold text-ink">{{ "chauffeurs.title" | t }}</h1>
-    </section>
-  `,
+  templateUrl: "./chauffeurs-list.page.html",
+  styleUrl: "./chauffeurs-list.page.css",
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ChauffeursListPage {}
