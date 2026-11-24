@@ -10,7 +10,7 @@
 - **State Management**: Angular Signals (`signal`, `computed`, `effect`) inside per-feature Signal stores (`store/`). Avoid introducing NgRx or heavy global state libraries unless approved by the Core Team.
 - **Styling**: Tailwind CSS v4 (`@import "tailwindcss";` and `@theme` tokens in `frontend/src/styles.css`). Always use semantic theme utility classes (e.g., `bg-canvas`, `bg-surface`, `text-ink`, `text-muted`, `border-border`, `bg-primary`) instead of arbitrary hex values.
 - **Separate Component Files**: NEVER use inline `template` or `styles` inside `@Component`. Every component and page MUST split into three sibling files (`*.ts`, `*.html`, `*.css`) using `templateUrl` and `styleUrl`.
-- **Testing**: Vitest (`ng test`).
+- **Testing**: Vitest (`ng test`). Keep each test in a clearly named `*.spec.ts` file beside the source file it covers (for example, `auth.service.spec.ts` beside `auth.service.ts`). Keep tests for unrelated units in separate spec files; do not combine them into a catch-all test file.
 
 ## 2. Plug & Play Feature Architecture (Zero Core Edits)
 Every business domain lives inside `frontend/src/app/features/<feature-name>/` and MUST be 100% self-contained:
