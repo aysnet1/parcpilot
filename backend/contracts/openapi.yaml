@@ -4,7 +4,8 @@ info:
   version: 1.0.0
   description: >
     REST API contract for PARCPILOT (Système de Gestion de Parc).
-    Shared source of truth between Frontend Scrum teams and Backend team.
+    Core entities follow the supplied UML class diagram. This contract is the
+    shared source of truth between Frontend Scrum teams and the Backend team.
 servers:
   - url: http://localhost:8080/api/v1
     description: Local development server
@@ -12,11 +13,13 @@ tags:
   - name: Auth
     description: Authentication and session management (login only, no public registration)
   - name: Dashboard
-    description: Fleet KPIs and availability overview
+    description: Fleet and driver overview
   - name: Chauffeurs
-    description: Driver directory and availability management
+    description: Driver profiles and availability
   - name: Vehicules
-    description: Vehicle fleet inventory and technical status management
+    description: Vehicle inventory and availability
+  - name: Roles
+    description: Role and access-right management
 
 paths:
   /auth/login:
@@ -31,7 +34,7 @@ paths:
               $ref: '#/components/schemas/LoginRequest'
       responses:
         '200':
-          description: Authenticated session with user role
+          description: Authenticated session and user profile
           content:
             application/json:
               schema:
@@ -51,20 +54,20 @@ paths:
   /auth/me:
     get:
       tags: [Auth]
-      summary: Retrieve current authenticated user profile
+      summary: Retrieve the current authenticated user
       security: [{ bearerAuth: [] }]
       responses:
         '200':
-          description: Current user
+          description: Current user profile
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/AuthUser'
+                $ref: '#/components/schemas/Utilisateur'
 
   /dashboard/summary:
     get:
       tags: [Dashboard]
-      summary: Get fleet and driver KPI summary for Tableau de bord
+      summary: Get driver and vehicle availability totals
       security: [{ bearerAuth: [] }]
       responses:
         '200':
@@ -82,12 +85,12 @@ paths:
       parameters:
         - name: q
           in: query
-          description: Search by full name or CIN
+          description: Search by name or CIN
           schema: { type: string }
-        - name: statut
+        - name: disponible
           in: query
-          schema:
-            $ref: '#/components/schemas/DriverAvailability'
+          description: Filter by driver availability
+          schema: { type: boolean }
         - name: grade
           in: query
           schema: { type: string }
@@ -102,7 +105,7 @@ paths:
                   $ref: '#/components/schemas/Chauffeur'
     post:
       tags: [Chauffeurs]
-      summary: Create a new driver
+      summary: Create a driver profile
       security: [{ bearerAuth: [] }]
       requestBody:
         required: true
@@ -123,14 +126,14 @@ paths:
       - name: id
         in: path
         required: true
-        schema: { type: string }
+        schema: { type: integer, format: int32 }
     get:
       tags: [Chauffeurs]
-      summary: Get detailed driver sheet (Fiche chauffeur)
+      summary: Consult a driver profile
       security: [{ bearerAuth: [] }]
       responses:
         '200':
-          description: Driver details
+          description: Driver profile
           content:
             application/json:
               schema:
@@ -139,7 +142,7 @@ paths:
           description: Driver not found
     put:
       tags: [Chauffeurs]
-      summary: Update an existing driver
+      summary: Modify a driver profile
       security: [{ bearerAuth: [] }]
       requestBody:
         required: true
@@ -149,18 +152,30 @@ paths:
               $ref: '#/components/schemas/ChauffeurInput'
       responses:
         '200':
-          description: Driver updated
+          description: Driver profile updated
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Chauffeur'
-    delete:
+        '404':
+          description: Driver not found
+
+  /chauffeurs/{id}/deactivation:
+    post:
       tags: [Chauffeurs]
-      summary: Delete a driver
+      summary: Deactivate a driver
+      description: Sets the inherited Utilisateur.actif property to false.
       security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer, format: int32 }
       responses:
         '204':
-          description: Driver deleted
+          description: Driver deactivated
+        '404':
+          description: Driver not found
 
   /vehicules:
     get:
@@ -170,16 +185,12 @@ paths:
       parameters:
         - name: q
           in: query
-          description: Search by registration plate (immatriculation) or model
+          description: Search by registration number, make, or model
           schema: { type: string }
-        - name: statut
+        - name: disponible
           in: query
-          schema:
-            $ref: '#/components/schemas/VehicleAvailability'
-        - name: categorie
-          in: query
-          schema:
-            $ref: '#/components/schemas/VehicleCategory'
+          description: Filter by vehicle availability
+          schema: { type: boolean }
       responses:
         '200':
           description: Filtered list of vehicles
@@ -191,7 +202,7 @@ paths:
                   $ref: '#/components/schemas/Vehicule'
     post:
       tags: [Vehicules]
-      summary: Create a new vehicle
+      summary: Create a vehicle
       security: [{ bearerAuth: [] }]
       requestBody:
         required: true
@@ -212,10 +223,10 @@ paths:
       - name: id
         in: path
         required: true
-        schema: { type: string }
+        schema: { type: integer, format: int32 }
     get:
       tags: [Vehicules]
-      summary: Get detailed vehicle sheet
+      summary: Get a vehicle
       security: [{ bearerAuth: [] }]
       responses:
         '200':
@@ -228,7 +239,7 @@ paths:
           description: Vehicle not found
     put:
       tags: [Vehicules]
-      summary: Update an existing vehicle
+      summary: Update a vehicle
       security: [{ bearerAuth: [] }]
       requestBody:
         required: true
@@ -243,6 +254,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Vehicule'
+        '404':
+          description: Vehicle not found
     delete:
       tags: [Vehicules]
       summary: Delete a vehicle
@@ -250,6 +263,163 @@ paths:
       responses:
         '204':
           description: Vehicle deleted
+        '404':
+          description: Vehicle not found
+
+  /vehicules/{id}/etat:
+    get:
+      tags: [Vehicules]
+      summary: Consult vehicle availability
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer, format: int32 }
+      responses:
+        '200':
+          description: Vehicle availability
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [disponible]
+                properties:
+                  disponible: { type: boolean }
+        '404':
+          description: Vehicle not found
+
+  /roles:
+    get:
+      tags: [Roles]
+      summary: List roles
+      description: Administrative operation; requires an administrator.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Roles and their access rights
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Role'
+    post:
+      tags: [Roles]
+      summary: Create a role
+      description: Administrative operation; requires an administrator.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoleInput'
+      responses:
+        '201':
+          description: Role created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Role'
+
+  /roles/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: integer, format: int32 }
+    get:
+      tags: [Roles]
+      summary: Get a role and its access rights
+      description: Administrative operation; requires an administrator.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Role details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Role'
+        '404':
+          description: Role not found
+    put:
+      tags: [Roles]
+      summary: Modify a role
+      description: Administrative operation; requires an administrator.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoleInput'
+      responses:
+        '200':
+          description: Role updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Role'
+        '404':
+          description: Role not found
+    delete:
+      tags: [Roles]
+      summary: Delete a role
+      description: Administrative operation; requires an administrator.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '204':
+          description: Role deleted
+        '404':
+          description: Role not found
+
+  /droits-acces:
+    get:
+      tags: [Roles]
+      summary: List access rights
+      description: Administrative operation; requires an administrator.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Available access rights
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DroitAcces'
+
+  /roles/{roleId}/droits-acces/{droitAccesId}:
+    parameters:
+      - name: roleId
+        in: path
+        required: true
+        schema: { type: integer, format: int32 }
+      - name: droitAccesId
+        in: path
+        required: true
+        schema: { type: integer, format: int32 }
+    put:
+      tags: [Roles]
+      summary: Assign an access right to a role
+      description: Administrative operation; requires an administrator.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '204':
+          description: Access right assigned
+        '404':
+          description: Role or access right not found
+    delete:
+      tags: [Roles]
+      summary: Remove an access right from a role
+      description: Administrative operation; requires an administrator.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '204':
+          description: Access right removed
+        '404':
+          description: Role or access right not found
 
 components:
   securitySchemes:
@@ -259,55 +429,113 @@ components:
       bearerFormat: JWT
 
   schemas:
-    UserRole:
-      type: string
-      enum: [DIRECTEUR, DIRECTEUR_LOGISTIQUE, CHEF_DE_PARC, CHAUFFEUR]
-
-    DriverAvailability:
-      type: string
-      enum: [DISPONIBLE, INDISPONIBLE]
-
-    VehicleAvailability:
-      type: string
-      enum: [DISPONIBLE, MAINTENANCE, INDISPONIBLE]
-
-    VehicleCategory:
-      type: string
-      enum: [VEHICULE_LEGER, UTILITAIRE]
-
-    TechnicalState:
-      type: string
-      enum: [BON_ETAT, BESOIN_ENTRETIEN, BESOIN_REPARATION, EN_PANNE]
-
-    FuelType:
-      type: string
-      enum: [ESSENCE, DIESEL, HYBRIDE, ELECTRIQUE]
-
     LoginRequest:
       type: object
       required: [email, password]
       properties:
         email: { type: string, format: email }
-        password: { type: string, minLength: 4 }
-        rememberMe: { type: boolean, default: false }
-
-    AuthUser:
-      type: object
-      required: [id, fullName, email, role, roleLabel, initials]
-      properties:
-        id: { type: string }
-        fullName: { type: string }
-        email: { type: string, format: email }
-        role: { $ref: '#/components/schemas/UserRole' }
-        roleLabel: { type: string }
-        initials: { type: string }
+        password: { type: string, minLength: 1, writeOnly: true }
 
     LoginResponse:
       type: object
       required: [accessToken, user]
       properties:
         accessToken: { type: string }
-        user: { $ref: '#/components/schemas/AuthUser' }
+        user:
+          $ref: '#/components/schemas/Utilisateur'
+
+    UtilisateurInput:
+      type: object
+      required: [nom, prenom, email]
+      properties:
+        nom: { type: string }
+        prenom: { type: string }
+        email: { type: string, format: email }
+        motDePasse:
+          type: string
+          writeOnly: true
+        actif: { type: boolean }
+
+    Utilisateur:
+      allOf:
+        - $ref: '#/components/schemas/UtilisateurInput'
+        - type: object
+          required: [id, actif, role]
+          properties:
+            id: { type: integer, format: int32 }
+            actif: { type: boolean }
+            role:
+              $ref: '#/components/schemas/Role'
+
+    Administrateur:
+      description: Administrator specialization of Utilisateur.
+      allOf:
+        - $ref: '#/components/schemas/Utilisateur'
+
+    RoleInput:
+      type: object
+      required: [nom]
+      properties:
+        nom: { type: string }
+
+    Role:
+      type: object
+      required: [id, nom, droitsAcces]
+      properties:
+        id: { type: integer, format: int32 }
+        nom: { type: string }
+        droitsAcces:
+          type: array
+          items:
+            $ref: '#/components/schemas/DroitAcces'
+
+    DroitAcces:
+      type: object
+      required: [id, code, libelle]
+      properties:
+        id: { type: integer, format: int32 }
+        code: { type: string }
+        libelle: { type: string }
+
+    ChauffeurInput:
+      allOf:
+        - $ref: '#/components/schemas/UtilisateurInput'
+        - type: object
+          required: [cin, disponible]
+          properties:
+            cin: { type: string }
+            grade: { type: string }
+            fonction: { type: string }
+            disponible: { type: boolean }
+
+    Chauffeur:
+      allOf:
+        - $ref: '#/components/schemas/Utilisateur'
+        - type: object
+          required: [cin, disponible]
+          properties:
+            cin: { type: string }
+            grade: { type: string }
+            fonction: { type: string }
+            disponible: { type: boolean }
+
+    VehiculeInput:
+      type: object
+      required: [matricule, marque, modele, date, disponible]
+      properties:
+        matricule: { type: string }
+        marque: { type: string }
+        modele: { type: string }
+        date: { type: string }
+        disponible: { type: boolean }
+
+    Vehicule:
+      allOf:
+        - $ref: '#/components/schemas/VehiculeInput'
+        - type: object
+          required: [id]
+          properties:
+            id: { type: integer, format: int32 }
 
     DashboardSummary:
       type: object
@@ -317,63 +545,11 @@ components:
         - chauffeursIndisponibles
         - totalVehicules
         - vehiculesDisponibles
-        - vehiculesMaintenance
         - vehiculesIndisponibles
       properties:
-        totalChauffeurs: { type: integer }
-        chauffeursDisponibles: { type: integer }
-        chauffeursIndisponibles: { type: integer }
-        totalVehicules: { type: integer }
-        vehiculesDisponibles: { type: integer }
-        vehiculesMaintenance: { type: integer }
-        vehiculesIndisponibles: { type: integer }
-
-    ChauffeurInput:
-      type: object
-      required: [nomPrenom, cin, telephone]
-      properties:
-        nomPrenom: { type: string }
-        cin: { type: string, pattern: '^[0-9]{8}$' }
-        telephone: { type: string }
-        email: { type: string, format: email }
-        grade: { type: string }
-        fonction: { type: string }
-        categoriesPermis:
-          type: array
-          items: { type: string }
-        dateEmbauche: { type: string, format: date }
-        adresse: { type: string }
-        disponibilite: { $ref: '#/components/schemas/DriverAvailability' }
-
-    Chauffeur:
-      allOf:
-        - $ref: '#/components/schemas/ChauffeurInput'
-        - type: object
-          required: [id, matriculeInterne]
-          properties:
-            id: { type: string }
-            matriculeInterne: { type: string, example: CH-014 }
-
-    VehiculeInput:
-      type: object
-      required: [immatriculation, marque, modele, kilometrage]
-      properties:
-        immatriculation: { type: string, example: '421 TN 1887' }
-        categorie: { $ref: '#/components/schemas/VehicleCategory' }
-        marque: { type: string, example: Renault }
-        modele: { type: string, example: Symbol }
-        annee: { type: integer, example: 2019 }
-        kilometrage: { type: integer, example: 82450 }
-        carburant: { $ref: '#/components/schemas/FuelType' }
-        quotaCarburantLitresMois: { type: integer, example: 300 }
-        numeroCarteCarburant: { type: string, example: CC-4521 }
-        etatTechnique: { $ref: '#/components/schemas/TechnicalState' }
-        disponibilite: { $ref: '#/components/schemas/VehicleAvailability' }
-
-    Vehicule:
-      allOf:
-        - $ref: '#/components/schemas/VehiculeInput'
-        - type: object
-          required: [id]
-          properties:
-            id: { type: string }
+        totalChauffeurs: { type: integer, minimum: 0 }
+        chauffeursDisponibles: { type: integer, minimum: 0 }
+        chauffeursIndisponibles: { type: integer, minimum: 0 }
+        totalVehicules: { type: integer, minimum: 0 }
+        vehiculesDisponibles: { type: integer, minimum: 0 }
+        vehiculesIndisponibles: { type: integer, minimum: 0 }
