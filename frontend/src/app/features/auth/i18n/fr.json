@@ -1,6 +1,5 @@
 {
   "title": "Bon retour parmi nous",
   "subtitle": "Connectez-vous à votre espace de gestion du parc.",
-  "submit": "Se connecter",
-  "placeholderNote": "Page Se connecter prête pour l'implémentation UI (voir docs/design/mockups/01_Connexion.png). Aucune inscription (register) n'est autorisée."
+  "submit": "Se connecter"
 }
