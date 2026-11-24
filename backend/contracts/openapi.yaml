@@ -1,6 +1,6 @@
 openapi: 3.1.0
 info:
-  title: PARCPILOT Fleet Management API
+  title: PARCPILOT Management API
   version: 1.0.0
   description: >
     REST API contract for PARCPILOT (Système de Gestion de Parc).

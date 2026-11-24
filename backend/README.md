@@ -1,6 +1,6 @@
 # PARCPILOT Backend (Isolated Workspace)
 
-This folder is intentionally decoupled from `frontend/` so the Backend team can implement the REST API later using any chosen stack (Spring Boot, NestJS, Express, Symfony, .NET, etc.).
+This folder is intentionally decoupled from `frontend/` so the Backend team can implement the REST API later using any chosen stack (Jango python).
 
 ## API Contract
 
