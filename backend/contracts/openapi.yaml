@@ -1,0 +1,379 @@
+openapi: 3.1.0
+info:
+  title: PARCPILOT Fleet Management API
+  version: 1.0.0
+  description: >
+    REST API contract for PARCPILOT (Système de Gestion de Parc).
+    Shared source of truth between Frontend Scrum teams and Backend team.
+servers:
+  - url: http://localhost:8080/api/v1
+    description: Local development server
+tags:
+  - name: Auth
+    description: Authentication and session management (login only, no public registration)
+  - name: Dashboard
+    description: Fleet KPIs and availability overview
+  - name: Chauffeurs
+    description: Driver directory and availability management
+  - name: Vehicules
+    description: Vehicle fleet inventory and technical status management
+
+paths:
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Authenticate an authorized user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Authenticated session with user role
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '401':
+          description: Invalid credentials
+
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: Invalidate current session
+      security: [{ bearerAuth: [] }]
+      responses:
+        '204':
+          description: Logged out
+
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: Retrieve current authenticated user profile
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthUser'
+
+  /dashboard/summary:
+    get:
+      tags: [Dashboard]
+      summary: Get fleet and driver KPI summary for Tableau de bord
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Dashboard summary metrics
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardSummary'
+
+  /chauffeurs:
+    get:
+      tags: [Chauffeurs]
+      summary: List, search, and filter drivers
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: q
+          in: query
+          description: Search by full name or CIN
+          schema: { type: string }
+        - name: statut
+          in: query
+          schema:
+            $ref: '#/components/schemas/DriverAvailability'
+        - name: grade
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: Filtered list of drivers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Chauffeur'
+    post:
+      tags: [Chauffeurs]
+      summary: Create a new driver
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChauffeurInput'
+      responses:
+        '201':
+          description: Driver created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Chauffeur'
+
+  /chauffeurs/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string }
+    get:
+      tags: [Chauffeurs]
+      summary: Get detailed driver sheet (Fiche chauffeur)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Driver details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Chauffeur'
+        '404':
+          description: Driver not found
+    put:
+      tags: [Chauffeurs]
+      summary: Update an existing driver
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChauffeurInput'
+      responses:
+        '200':
+          description: Driver updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Chauffeur'
+    delete:
+      tags: [Chauffeurs]
+      summary: Delete a driver
+      security: [{ bearerAuth: [] }]
+      responses:
+        '204':
+          description: Driver deleted
+
+  /vehicules:
+    get:
+      tags: [Vehicules]
+      summary: List, search, and filter vehicles
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: q
+          in: query
+          description: Search by registration plate (immatriculation) or model
+          schema: { type: string }
+        - name: statut
+          in: query
+          schema:
+            $ref: '#/components/schemas/VehicleAvailability'
+        - name: categorie
+          in: query
+          schema:
+            $ref: '#/components/schemas/VehicleCategory'
+      responses:
+        '200':
+          description: Filtered list of vehicles
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Vehicule'
+    post:
+      tags: [Vehicules]
+      summary: Create a new vehicle
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VehiculeInput'
+      responses:
+        '201':
+          description: Vehicle created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vehicule'
+
+  /vehicules/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string }
+    get:
+      tags: [Vehicules]
+      summary: Get detailed vehicle sheet
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Vehicle details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vehicule'
+        '404':
+          description: Vehicle not found
+    put:
+      tags: [Vehicules]
+      summary: Update an existing vehicle
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VehiculeInput'
+      responses:
+        '200':
+          description: Vehicle updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vehicule'
+    delete:
+      tags: [Vehicules]
+      summary: Delete a vehicle
+      security: [{ bearerAuth: [] }]
+      responses:
+        '204':
+          description: Vehicle deleted
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    UserRole:
+      type: string
+      enum: [DIRECTEUR, DIRECTEUR_LOGISTIQUE, CHEF_DE_PARC, CHAUFFEUR]
+
+    DriverAvailability:
+      type: string
+      enum: [DISPONIBLE, INDISPONIBLE]
+
+    VehicleAvailability:
+      type: string
+      enum: [DISPONIBLE, MAINTENANCE, INDISPONIBLE]
+
+    VehicleCategory:
+      type: string
+      enum: [VEHICULE_LEGER, UTILITAIRE]
+
+    TechnicalState:
+      type: string
+      enum: [BON_ETAT, BESOIN_ENTRETIEN, BESOIN_REPARATION, EN_PANNE]
+
+    FuelType:
+      type: string
+      enum: [ESSENCE, DIESEL, HYBRIDE, ELECTRIQUE]
+
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string, minLength: 4 }
+        rememberMe: { type: boolean, default: false }
+
+    AuthUser:
+      type: object
+      required: [id, fullName, email, role, roleLabel, initials]
+      properties:
+        id: { type: string }
+        fullName: { type: string }
+        email: { type: string, format: email }
+        role: { $ref: '#/components/schemas/UserRole' }
+        roleLabel: { type: string }
+        initials: { type: string }
+
+    LoginResponse:
+      type: object
+      required: [accessToken, user]
+      properties:
+        accessToken: { type: string }
+        user: { $ref: '#/components/schemas/AuthUser' }
+
+    DashboardSummary:
+      type: object
+      required:
+        - totalChauffeurs
+        - chauffeursDisponibles
+        - chauffeursIndisponibles
+        - totalVehicules
+        - vehiculesDisponibles
+        - vehiculesMaintenance
+        - vehiculesIndisponibles
+      properties:
+        totalChauffeurs: { type: integer }
+        chauffeursDisponibles: { type: integer }
+        chauffeursIndisponibles: { type: integer }
+        totalVehicules: { type: integer }
+        vehiculesDisponibles: { type: integer }
+        vehiculesMaintenance: { type: integer }
+        vehiculesIndisponibles: { type: integer }
+
+    ChauffeurInput:
+      type: object
+      required: [nomPrenom, cin, telephone]
+      properties:
+        nomPrenom: { type: string }
+        cin: { type: string, pattern: '^[0-9]{8}$' }
+        telephone: { type: string }
+        email: { type: string, format: email }
+        grade: { type: string }
+        fonction: { type: string }
+        categoriesPermis:
+          type: array
+          items: { type: string }
+        dateEmbauche: { type: string, format: date }
+        adresse: { type: string }
+        disponibilite: { $ref: '#/components/schemas/DriverAvailability' }
+
+    Chauffeur:
+      allOf:
+        - $ref: '#/components/schemas/ChauffeurInput'
+        - type: object
+          required: [id, matriculeInterne]
+          properties:
+            id: { type: string }
+            matriculeInterne: { type: string, example: CH-014 }
+
+    VehiculeInput:
+      type: object
+      required: [immatriculation, marque, modele, kilometrage]
+      properties:
+        immatriculation: { type: string, example: '421 TN 1887' }
+        categorie: { $ref: '#/components/schemas/VehicleCategory' }
+        marque: { type: string, example: Renault }
+        modele: { type: string, example: Symbol }
+        annee: { type: integer, example: 2019 }
+        kilometrage: { type: integer, example: 82450 }
+        carburant: { $ref: '#/components/schemas/FuelType' }
+        quotaCarburantLitresMois: { type: integer, example: 300 }
+        numeroCarteCarburant: { type: string, example: CC-4521 }
+        etatTechnique: { $ref: '#/components/schemas/TechnicalState' }
+        disponibilite: { $ref: '#/components/schemas/VehicleAvailability' }
+
+    Vehicule:
+      allOf:
+        - $ref: '#/components/schemas/VehiculeInput'
+        - type: object
+          required: [id]
+          properties:
+            id: { type: string }

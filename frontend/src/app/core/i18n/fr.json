@@ -1,0 +1,13 @@
+{
+  "app": {
+    "brand": "PARCPILOT",
+    "subtitle": "GESTION DE PARC",
+    "workspace": "ESPACE DE TRAVAIL",
+    "searchPlaceholder": "Rechercher dans le parc...",
+    "settings": "Paramètres",
+    "logout": "Déconnexion"
+  },
+  "common": {
+    "scaffoldPlaceholder": "Module prêt pour le développement Scrum."
+  }
+}
