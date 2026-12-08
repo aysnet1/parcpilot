@@ -30,6 +30,8 @@ The API is served on `http://127.0.0.1:8080/api/v1/auth/`:
 - `POST logout` revokes the bearer token.
 - `GET me` returns the authenticated user and role.
 
+For a quick VS Code test, edit the email and password in `auth.http`, then select **Send Request** above the login request. The current-user request reuses the returned token automatically (requires the REST Client extension).
+
 ## API contract
 
 All endpoints and response shapes must adhere strictly to `contracts/openapi.yaml`.

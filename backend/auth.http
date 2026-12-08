@@ -1,0 +1,17 @@
+@baseUrl = http://127.0.0.1:8080/api/v1/auth
+@email = your-email@example.com
+@password = your-password
+
+### Login
+# @name login
+POST {{baseUrl}}/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+### Current user
+GET {{baseUrl}}/me
+Authorization: Bearer {{login.response.body.accessToken}}
