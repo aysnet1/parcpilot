@@ -1,6 +1,6 @@
 # PARCPILOT — Gestion de parc
 
-PARCPILOT est un projet organisé pour permettre à plusieurs équipes Scrum de travailler en parallèle. Le frontend utilise Angular 22, Tailwind CSS 4 et des modules de fonctionnalités indépendants. L’application est en français par défaut et pourra aussi être utilisée en arabe et en anglais. Le backend sera développé séparément, à partir d’un contrat OpenAPI 3.1.
+PARCPILOT est un projet organisé pour permettre à plusieurs équipes Scrum de travailler en parallèle. Le frontend utilise Angular 22, Tailwind CSS 4 et des modules de fonctionnalités indépendants. L’application est en français par défaut et pourra aussi être utilisée en arabe et en anglais. Le backend Django est isolé du frontend et suit le contrat OpenAPI 3.1.
 
 ## Organisation du projet
 
@@ -16,9 +16,13 @@ parcpilot/
 │           ├── dashboard/      # Tableau de bord (structure de base)
 │           ├── chauffeurs/     # Gestion des chauffeurs (structure de base)
 │           └── vehicules/      # Gestion des véhicules (structure de base)
-├── backend/                    # Backend à développer séparément
-│   └── contracts/openapi.yaml  # Contrat API partagé entre le frontend et le 
+├── backend/
+│   ├── auth_system/            # API d’authentification Django
+│   ├── contracts/openapi.yaml  # Contrat API partagé
+│   └── requirements.txt        # Dépendances Python du backend
 ```
+
+Le backend Django et ses instructions de démarrage sont décrits dans [backend/README.md](./backend/README.md).
 
 ## Lancer le frontend
 

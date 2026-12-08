@@ -8,3 +8,9 @@ coverage/
 .DS_Store
 Thumbs.db
 *.log
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.sqlite3
