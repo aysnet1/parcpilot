@@ -7,7 +7,7 @@ from django.core.exceptions import ImproperlyConfigured
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-REPOSITORY_ROOT = BASE_DIR.parents[1]
+REPOSITORY_ROOT = BASE_DIR.parent
 load_dotenv(REPOSITORY_ROOT / ".env")
 
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY")
@@ -33,6 +33,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "accounts",
+    "vehicules",
 ]
 
 MIDDLEWARE = [
@@ -45,7 +46,7 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
-ROOT_URLCONF = "auth_system.urls"
+ROOT_URLCONF = "config.urls"
 
 TEMPLATES = [
     {
@@ -62,8 +63,8 @@ TEMPLATES = [
     },
 ]
 
-WSGI_APPLICATION = "auth_system.wsgi.application"
-ASGI_APPLICATION = "auth_system.asgi.application"
+WSGI_APPLICATION = "config.wsgi.application"
+ASGI_APPLICATION = "config.asgi.application"
 
 DATABASES = {
     "default": dj_database_url.parse(DATABASE_URL, conn_max_age=600),

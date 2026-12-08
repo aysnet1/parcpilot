@@ -17,9 +17,11 @@ parcpilot/
 │           ├── chauffeurs/     # Gestion des chauffeurs (structure de base)
 │           └── vehicules/      # Gestion des véhicules (structure de base)
 ├── backend/
-│   ├── auth_system/            # API d’authentification Django
+│   ├── accounts/               # Authentification et utilisateurs
+│   ├── vehicules/              # Gestion des véhicules
+│   ├── config/                 # Configuration du projet Django
 │   ├── contracts/openapi.yaml  # Contrat API partagé
-│   └── requirements.txt        # Dépendances Python du backend
+│   └── requirements.txt       # Dépendances Python du backend
 ```
 
 Le backend Django et ses instructions de démarrage sont décrits dans [backend/README.md](./backend/README.md).

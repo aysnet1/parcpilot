@@ -1,7 +1,8 @@
 # PARCPILOT Backend
 
-The Django authentication API lives in `auth_system/` and stays decoupled from `frontend/`.
-Its routes implement the login-only authentication contract; public registration is not provided.
+The Django project configuration lives in `config/`; each domain is a separate app directly under `backend/` (`accounts/`, `vehicules/`). The backend stays decoupled from `frontend/`.
+The authentication routes implement the login-only contract; public registration is not provided.
+The `vehicules/` app is scaffolded for the vehicle domain; its API endpoints are not implemented yet.
 
 ## Local setup
 
@@ -15,7 +16,7 @@ Its routes implement the login-only authentication contract; public registration
 3. Run database migrations and create an administrator:
 
    ```powershell
-   cd backend/auth_system
+   cd backend
    python manage.py migrate
    python manage.py createsuperuser
    python manage.py runserver 8080
@@ -34,3 +35,5 @@ The API is served on `http://127.0.0.1:8080/api/v1/auth/`:
 All endpoints and response shapes must adhere strictly to `contracts/openapi.yaml`.
 
 There is no public registration endpoint.
+
+To create another domain app, run `python manage.py startapp <app_name>` from `backend/`.
