@@ -3,29 +3,29 @@ info:
   title: PARCPILOT Management API
   version: 1.0.0
   description: >
-    REST API contract for PARCPILOT (Système de Gestion de Parc).
-    Core entities follow the supplied UML class diagram. This contract is the
-    shared source of truth between Frontend Scrum teams and the Backend team.
+    Contrat de l’API REST de PARCPILOT (système de gestion de parc).
+    Les entités principales suivent le diagramme de classes UML fourni.
+    Ce contrat est la référence commune des équipes Frontend et Backend.
 servers:
   - url: http://localhost:8080/api/v1
-    description: Local development server
+    description: Serveur local de développement
 tags:
   - name: Auth
-    description: Authentication and session management (login only, no public registration)
+    description: Connexion et gestion des sessions (sans inscription publique)
   - name: Dashboard
-    description: Fleet and driver overview
+    description: Vue d’ensemble du parc et des chauffeurs
   - name: Chauffeurs
-    description: Driver profiles and availability
+    description: Profils et disponibilité des chauffeurs
   - name: Vehicules
-    description: Vehicle inventory and availability
+    description: Liste et disponibilité des véhicules
   - name: Roles
-    description: Role and access-right management
+    description: Gestion des rôles et des droits d’accès
 
 paths:
   /auth/login:
     post:
       tags: [Auth]
-      summary: Authenticate an authorized user
+      summary: Connecter un utilisateur autorisé
       requestBody:
         required: true
         content:
@@ -34,31 +34,31 @@ paths:
               $ref: '#/components/schemas/LoginRequest'
       responses:
         '200':
-          description: Authenticated session and user profile
+          description: Session ouverte et profil de l’utilisateur
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/LoginResponse'
         '401':
-          description: Invalid credentials
+          description: Identifiants invalides
 
   /auth/logout:
     post:
       tags: [Auth]
-      summary: Invalidate current session
+      summary: Fermer la session en cours
       security: [{ bearerAuth: [] }]
       responses:
         '204':
-          description: Logged out
+          description: Session fermée
 
   /auth/me:
     get:
       tags: [Auth]
-      summary: Retrieve the current authenticated user
+      summary: Afficher l’utilisateur connecté
       security: [{ bearerAuth: [] }]
       responses:
         '200':
-          description: Current user profile
+          description: Profil de l’utilisateur connecté
           content:
             application/json:
               schema:
@@ -67,11 +67,11 @@ paths:
   /dashboard/summary:
     get:
       tags: [Dashboard]
-      summary: Get driver and vehicle availability totals
+      summary: Afficher les disponibilités des chauffeurs et des véhicules
       security: [{ bearerAuth: [] }]
       responses:
         '200':
-          description: Dashboard summary metrics
+          description: Indicateurs du tableau de bord
           content:
             application/json:
               schema:
@@ -80,23 +80,23 @@ paths:
   /chauffeurs:
     get:
       tags: [Chauffeurs]
-      summary: List, search, and filter drivers
+      summary: Lister, rechercher et filtrer les chauffeurs
       security: [{ bearerAuth: [] }]
       parameters:
         - name: q
           in: query
-          description: Search by name or CIN
+          description: Rechercher par nom ou par CIN
           schema: { type: string }
         - name: disponible
           in: query
-          description: Filter by driver availability
+          description: Filtrer selon la disponibilité du chauffeur
           schema: { type: boolean }
         - name: grade
           in: query
           schema: { type: string }
       responses:
         '200':
-          description: Filtered list of drivers
+          description: Liste filtrée des chauffeurs
           content:
             application/json:
               schema:
@@ -105,7 +105,7 @@ paths:
                   $ref: '#/components/schemas/Chauffeur'
     post:
       tags: [Chauffeurs]
-      summary: Create a driver profile
+      summary: Ajouter un chauffeur
       security: [{ bearerAuth: [] }]
       requestBody:
         required: true
@@ -115,7 +115,7 @@ paths:
               $ref: '#/components/schemas/ChauffeurInput'
       responses:
         '201':
-          description: Driver created
+          description: Chauffeur ajouté
           content:
             application/json:
               schema:
@@ -129,20 +129,20 @@ paths:
         schema: { type: integer, format: int32 }
     get:
       tags: [Chauffeurs]
-      summary: Consult a driver profile
+      summary: Consulter le profil d’un chauffeur
       security: [{ bearerAuth: [] }]
       responses:
         '200':
-          description: Driver profile
+          description: Profil du chauffeur
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Chauffeur'
         '404':
-          description: Driver not found
+          description: Chauffeur introuvable
     put:
       tags: [Chauffeurs]
-      summary: Modify a driver profile
+      summary: Modifier le profil d’un chauffeur
       security: [{ bearerAuth: [] }]
       requestBody:
         required: true
@@ -152,19 +152,19 @@ paths:
               $ref: '#/components/schemas/ChauffeurInput'
       responses:
         '200':
-          description: Driver profile updated
+          description: Profil du chauffeur modifié
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Chauffeur'
         '404':
-          description: Driver not found
+          description: Chauffeur introuvable
 
   /chauffeurs/{id}/deactivation:
     post:
       tags: [Chauffeurs]
-      summary: Deactivate a driver
-      description: Sets the inherited Utilisateur.actif property to false.
+      summary: Désactiver un chauffeur
+      description: Passe le champ Utilisateur.actif à false.
       security: [{ bearerAuth: [] }]
       parameters:
         - name: id
@@ -173,27 +173,27 @@ paths:
           schema: { type: integer, format: int32 }
       responses:
         '204':
-          description: Driver deactivated
+          description: Chauffeur désactivé
         '404':
-          description: Driver not found
+          description: Chauffeur introuvable
 
   /vehicules:
     get:
       tags: [Vehicules]
-      summary: List, search, and filter vehicles
+      summary: Lister, rechercher et filtrer les véhicules
       security: [{ bearerAuth: [] }]
       parameters:
         - name: q
           in: query
-          description: Search by registration number, make, or model
+          description: Rechercher par immatriculation, marque ou modèle
           schema: { type: string }
         - name: disponible
           in: query
-          description: Filter by vehicle availability
+          description: Filtrer selon la disponibilité du véhicule
           schema: { type: boolean }
       responses:
         '200':
-          description: Filtered list of vehicles
+          description: Liste filtrée des véhicules
           content:
             application/json:
               schema:
@@ -202,7 +202,7 @@ paths:
                   $ref: '#/components/schemas/Vehicule'
     post:
       tags: [Vehicules]
-      summary: Create a vehicle
+      summary: Ajouter un véhicule
       security: [{ bearerAuth: [] }]
       requestBody:
         required: true
@@ -212,7 +212,7 @@ paths:
               $ref: '#/components/schemas/VehiculeInput'
       responses:
         '201':
-          description: Vehicle created
+          description: Véhicule ajouté
           content:
             application/json:
               schema:
@@ -226,20 +226,20 @@ paths:
         schema: { type: integer, format: int32 }
     get:
       tags: [Vehicules]
-      summary: Get a vehicle
+      summary: Consulter un véhicule
       security: [{ bearerAuth: [] }]
       responses:
         '200':
-          description: Vehicle details
+          description: Détails du véhicule
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Vehicule'
         '404':
-          description: Vehicle not found
+          description: Véhicule introuvable
     put:
       tags: [Vehicules]
-      summary: Update a vehicle
+      summary: Modifier un véhicule
       security: [{ bearerAuth: [] }]
       requestBody:
         required: true
@@ -249,27 +249,27 @@ paths:
               $ref: '#/components/schemas/VehiculeInput'
       responses:
         '200':
-          description: Vehicle updated
+          description: Véhicule modifié
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Vehicule'
         '404':
-          description: Vehicle not found
+          description: Véhicule introuvable
     delete:
       tags: [Vehicules]
-      summary: Delete a vehicle
+      summary: Supprimer un véhicule
       security: [{ bearerAuth: [] }]
       responses:
         '204':
-          description: Vehicle deleted
+          description: Véhicule supprimé
         '404':
-          description: Vehicle not found
+          description: Véhicule introuvable
 
   /vehicules/{id}/etat:
     get:
       tags: [Vehicules]
-      summary: Consult vehicle availability
+      summary: Consulter la disponibilité d’un véhicule
       security: [{ bearerAuth: [] }]
       parameters:
         - name: id
@@ -278,7 +278,7 @@ paths:
           schema: { type: integer, format: int32 }
       responses:
         '200':
-          description: Vehicle availability
+          description: Disponibilité du véhicule
           content:
             application/json:
               schema:
@@ -287,17 +287,17 @@ paths:
                 properties:
                   disponible: { type: boolean }
         '404':
-          description: Vehicle not found
+          description: Véhicule introuvable
 
   /roles:
     get:
       tags: [Roles]
-      summary: List roles
-      description: Administrative operation; requires an administrator.
+      summary: Lister les rôles
+      description: Cette opération est réservée aux administrateurs.
       security: [{ bearerAuth: [] }]
       responses:
         '200':
-          description: Roles and their access rights
+          description: Rôles et droits d’accès associés
           content:
             application/json:
               schema:
@@ -306,8 +306,8 @@ paths:
                   $ref: '#/components/schemas/Role'
     post:
       tags: [Roles]
-      summary: Create a role
-      description: Administrative operation; requires an administrator.
+      summary: Créer un rôle
+      description: Cette opération est réservée aux administrateurs.
       security: [{ bearerAuth: [] }]
       requestBody:
         required: true
@@ -317,7 +317,7 @@ paths:
               $ref: '#/components/schemas/RoleInput'
       responses:
         '201':
-          description: Role created
+          description: Rôle créé
           content:
             application/json:
               schema:
@@ -331,22 +331,22 @@ paths:
         schema: { type: integer, format: int32 }
     get:
       tags: [Roles]
-      summary: Get a role and its access rights
-      description: Administrative operation; requires an administrator.
+      summary: Consulter un rôle et ses droits d’accès
+      description: Cette opération est réservée aux administrateurs.
       security: [{ bearerAuth: [] }]
       responses:
         '200':
-          description: Role details
+          description: Détails du rôle
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Role'
         '404':
-          description: Role not found
+          description: Rôle introuvable
     put:
       tags: [Roles]
-      summary: Modify a role
-      description: Administrative operation; requires an administrator.
+      summary: Modifier un rôle
+      description: Cette opération est réservée aux administrateurs.
       security: [{ bearerAuth: [] }]
       requestBody:
         required: true
@@ -356,33 +356,33 @@ paths:
               $ref: '#/components/schemas/RoleInput'
       responses:
         '200':
-          description: Role updated
+          description: Rôle modifié
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Role'
         '404':
-          description: Role not found
+          description: Rôle introuvable
     delete:
       tags: [Roles]
-      summary: Delete a role
-      description: Administrative operation; requires an administrator.
+      summary: Supprimer un rôle
+      description: Cette opération est réservée aux administrateurs.
       security: [{ bearerAuth: [] }]
       responses:
         '204':
-          description: Role deleted
+          description: Rôle supprimé
         '404':
-          description: Role not found
+          description: Rôle introuvable
 
   /droits-acces:
     get:
       tags: [Roles]
-      summary: List access rights
-      description: Administrative operation; requires an administrator.
+      summary: Lister les droits d’accès
+      description: Cette opération est réservée aux administrateurs.
       security: [{ bearerAuth: [] }]
       responses:
         '200':
-          description: Available access rights
+          description: Droits d’accès disponibles
           content:
             application/json:
               schema:
@@ -402,24 +402,24 @@ paths:
         schema: { type: integer, format: int32 }
     put:
       tags: [Roles]
-      summary: Assign an access right to a role
-      description: Administrative operation; requires an administrator.
+      summary: Attribuer un droit d’accès à un rôle
+      description: Cette opération est réservée aux administrateurs.
       security: [{ bearerAuth: [] }]
       responses:
         '204':
-          description: Access right assigned
+          description: Droit d’accès attribué
         '404':
-          description: Role or access right not found
+          description: Rôle ou droit d’accès introuvable
     delete:
       tags: [Roles]
-      summary: Remove an access right from a role
-      description: Administrative operation; requires an administrator.
+      summary: Retirer un droit d’accès d’un rôle
+      description: Cette opération est réservée aux administrateurs.
       security: [{ bearerAuth: [] }]
       responses:
         '204':
-          description: Access right removed
+          description: Droit d’accès retiré
         '404':
-          description: Role or access right not found
+          description: Rôle ou droit d’accès introuvable
 
 components:
   securitySchemes:
@@ -468,7 +468,7 @@ components:
               $ref: '#/components/schemas/Role'
 
     Administrateur:
-      description: Administrator specialization of Utilisateur.
+      description: Administrateur, une spécialisation de l’entité Utilisateur.
       allOf:
         - $ref: '#/components/schemas/Utilisateur'
 
