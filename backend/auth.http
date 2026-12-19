@@ -1,17 +1,81 @@
-@baseUrl = http://127.0.0.1:8080/api/v1/auth
-@email = your-email@example.com
-@password = your-password
+# Rôles : SUPER_ADMIN, CHEF_DE_PARC, CHAUFFEUR
+# Créer le premier SUPER_ADMIN : python manage.py createsuperuser
+# Seul le SUPER_ADMIN crée les comptes.
 
-### Login
-# @name login
-POST {{baseUrl}}/login
+# Jetons récupérés après chaque connexion
+@adminToken = {{loginAdmin.response.body.accessToken}}
+@chefToken = {{loginChef.response.body.accessToken}}
+@chauffeurToken = {{loginChauffeur.response.body.accessToken}}
+
+### Connexion SUPER_ADMIN
+# @name loginAdmin
+POST http://127.0.0.1:8089/api/v1/auth/login
 Content-Type: application/json
 
 {
-  "email": "{{email}}",
-  "password": "{{password}}"
+  "email": "super@parcpilot.com",
+  "password": "test123456"
 }
 
-### Current user
-GET {{baseUrl}}/me
-Authorization: Bearer {{login.response.body.accessToken}}
+### Profil SUPER_ADMIN
+GET http://127.0.0.1:8089/api/v1/auth/me
+Authorization: Bearer {{adminToken}}
+
+### Créer un chef de parc
+POST http://127.0.0.1:8089/api/v1/utilisateurs
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "nom": "Parc",
+  "prenom": "Chef",
+  "email": "chef.parc@parcpilot.com",
+  "motDePasse": "test123456",
+  "role": "CHEF_DE_PARC"
+}
+
+### Créer un chauffeur
+POST http://127.0.0.1:8089/api/v1/utilisateurs
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "nom": "Ben Salem",
+  "prenom": "Amine",
+  "email": "chauffeur@parcpilot.com",
+  "motDePasse": "test123456",
+  "role": "CHAUFFEUR"
+}
+
+### Connexion chef de parc
+# @name loginChef
+POST http://127.0.0.1:8089/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "chef.parc@parcpilot.com",
+  "password": "test123456"
+}
+
+### Profil chef de parc
+GET http://127.0.0.1:8089/api/v1/auth/me
+Authorization: Bearer {{chefToken}}
+
+### Connexion chauffeur
+# @name loginChauffeur
+POST http://127.0.0.1:8089/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "chauffeur@parcpilot.com",
+  "password": "test123456"
+}
+
+### Profil chauffeur
+GET http://127.0.0.1:8089/api/v1/auth/me
+Authorization: Bearer {{chauffeurToken}}
+
+
+### Déconnexion chauffeur
+POST http://127.0.0.1:8089/api/v1/auth/logout
+Authorization: Bearer {{chauffeurToken}}

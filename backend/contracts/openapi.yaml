@@ -12,6 +12,8 @@ servers:
 tags:
   - name: Auth
     description: Connexion et gestion des sessions (sans inscription publique)
+  - name: Utilisateurs
+    description: Création des comptes par le SUPER_ADMIN
   - name: Dashboard
     description: Vue d’ensemble du parc et des chauffeurs
   - name: Chauffeurs
@@ -63,6 +65,34 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Utilisateur'
+
+  /utilisateurs:
+    post:
+      tags: [Utilisateurs]
+      summary: Créer un compte (CHEF_DE_PARC ou CHAUFFEUR)
+      description: Réservé au rôle SUPER_ADMIN. Aucune inscription publique.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UtilisateurCreation'
+      responses:
+        '201':
+          description: Compte créé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Utilisateur'
+        '400':
+          description: Données invalides
+        '401':
+          description: Jeton manquant ou invalide
+        '403':
+          description: Rôle SUPER_ADMIN requis
+        '409':
+          description: Email déjà utilisé
 
   /dashboard/summary:
     get:
@@ -466,6 +496,16 @@ components:
             actif: { type: boolean }
             role:
               $ref: '#/components/schemas/Role'
+
+    UtilisateurCreation:
+      allOf:
+        - $ref: '#/components/schemas/UtilisateurInput'
+        - type: object
+          required: [motDePasse, role]
+          properties:
+            role:
+              type: string
+              enum: [CHEF_DE_PARC, CHAUFFEUR]
 
     Administrateur:
       description: Administrateur, une spécialisation de l’entité Utilisateur.

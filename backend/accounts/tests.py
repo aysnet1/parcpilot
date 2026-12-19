@@ -53,3 +53,68 @@ class AuthenticationApiTests(TestCase):
         self.assertEqual(logout_response.status_code, 204)
         self.assertEqual(logout_response.content, b"")
         self.assertEqual(self.client.get("/api/v1/auth/me", **headers).status_code, 401)
+
+
+class CreateUtilisateurApiTests(TestCase):
+    password = "A-secure-test-password-123"
+
+    @classmethod
+    def setUpTestData(cls):
+        Utilisateur.objects.create_superuser(
+            email="admin@example.com", password=cls.password, nom="Admin", prenom="Super"
+        )
+        Utilisateur.objects.create_user(
+            email="chef@example.com",
+            password=cls.password,
+            nom="Chef",
+            prenom="Parc",
+            role=Role.objects.get(nom=Role.CHEF_DE_PARC),
+        )
+
+    def _token(self, email):
+        response = self.client.post(
+            "/api/v1/auth/login",
+            data=json.dumps({"email": email, "password": self.password}),
+            content_type="application/json",
+        )
+        return {"HTTP_AUTHORIZATION": "Bearer " + response.json()["accessToken"]}
+
+    def _create(self, headers, **overrides):
+        body = {
+            "nom": "Ben Salem",
+            "prenom": "Amine",
+            "email": "amine@example.com",
+            "motDePasse": self.password,
+            "role": Role.CHAUFFEUR,
+        }
+        body.update(overrides)
+        return self.client.post(
+            "/api/v1/utilisateurs", data=json.dumps(body), content_type="application/json", **headers
+        )
+
+    def test_superuser_gets_super_admin_role(self):
+        self.assertEqual(Utilisateur.objects.get(email="admin@example.com").role.nom, Role.SUPER_ADMIN)
+
+    def test_super_admin_creates_each_role_and_new_user_can_log_in(self):
+        headers = self._token("admin@example.com")
+        for role in Role.CREATABLE:
+            email = role.lower() + "@example.com"
+            response = self._create(headers, email=email, role=role)
+            self.assertEqual(response.status_code, 201)
+            self.assertEqual(response.json()["role"]["nom"], role)
+            self.assertNotIn("motDePasse", response.json())
+            self.assertEqual(self.client.get("/api/v1/auth/me", **self._token(email)).status_code, 200)
+
+    def test_non_super_admin_is_forbidden(self):
+        self.assertEqual(self._create(self._token("chef@example.com")).status_code, 403)
+
+    def test_missing_token_is_rejected(self):
+        self.assertEqual(self._create({}).status_code, 401)
+
+    def test_super_admin_role_cannot_be_assigned(self):
+        response = self._create(self._token("admin@example.com"), role=Role.SUPER_ADMIN)
+        self.assertEqual(response.status_code, 400)
+
+    def test_duplicate_email_is_rejected(self):
+        response = self._create(self._token("admin@example.com"), email="CHEF@example.com")
+        self.assertEqual(response.status_code, 409)

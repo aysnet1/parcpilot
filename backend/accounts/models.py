@@ -6,6 +6,12 @@ from django.db import models
 
 
 class Role(models.Model):
+    SUPER_ADMIN = "SUPER_ADMIN"
+    CHEF_DE_PARC = "CHEF_DE_PARC"
+    CHAUFFEUR = "CHAUFFEUR"
+    # Roles a SUPER_ADMIN may assign when creating an account.
+    CREATABLE = (CHEF_DE_PARC, CHAUFFEUR)
+
     nom = models.CharField(max_length=100, unique=True)
     droits_acces = models.ManyToManyField("DroitAcces", blank=True, related_name="roles")
 
@@ -41,6 +47,8 @@ class UtilisateurManager(BaseUserManager):
             raise ValueError("A superuser must have is_staff=True.")
         if not extra_fields["is_superuser"]:
             raise ValueError("A superuser must have is_superuser=True.")
+        if extra_fields.get("role") is None:
+            extra_fields["role"], _ = Role.objects.get_or_create(nom=Role.SUPER_ADMIN)
 
         return self.create_user(email, password, **extra_fields)
 
