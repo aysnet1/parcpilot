@@ -6,4 +6,9 @@ export const VEHICULES_ROUTES: Routes = [
     loadComponent: () =>
       import('./pages/vehicules-list.page').then((m) => m.VehiculesListPage),
   },
+  {
+    path: ':id',
+    loadComponent: () =>
+      import('./pages/vehicule-detail.page').then((m) => m.VehiculeDetailPage),
+  },
 ];

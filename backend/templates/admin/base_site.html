@@ -1,0 +1,23 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{{ title }} | PARCPILOT{% endblock %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'admin/parcpilot_admin.css' %}">
+{% endblock %}
+
+{% block branding %}
+  <div class="pp-admin-brand">
+    <a href="{% url 'admin:index' %}" class="pp-admin-brand-link">
+      <span class="pp-admin-logo">P</span>
+      <span class="pp-admin-titles">
+        <span class="pp-admin-name">PARCPILOT</span>
+        <span class="pp-admin-sub">Administration</span>
+      </span>
+    </a>
+  </div>
+{% endblock %}
+
+{% block nav-global %}{% endblock %}

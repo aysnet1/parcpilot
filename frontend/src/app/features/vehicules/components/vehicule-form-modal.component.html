@@ -1,0 +1,137 @@
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-ink/45 p-4 backdrop-blur-[1px]">
+  <div
+    role="dialog"
+    aria-modal="true"
+    class="w-full max-w-xl rounded-2xl border border-border bg-surface p-6 shadow-xl"
+  >
+    <div class="mb-5 flex items-start justify-between gap-4">
+      <div>
+        <h2 class="text-xl font-bold text-ink">
+          {{ (vehicule() ? 'vehicules.form.editTitle' : 'vehicules.form.addTitle') | t }}
+        </h2>
+        <p class="mt-1 text-sm text-muted">{{ 'vehicules.form.subtitle' | t }}</p>
+      </div>
+      <button
+        type="button"
+        (click)="cancel.emit()"
+        class="rounded-lg p-1.5 text-muted transition-colors hover:bg-surface-subtle hover:text-ink"
+        aria-label="Fermer"
+      >
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 6 6 18M6 6l12 12" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+    </div>
+
+    @if (apiError(); as error) {
+      <div
+        role="alert"
+        class="mb-4 rounded-[10px] border border-danger/20 bg-danger-bg px-4 py-2.5 text-sm font-medium text-danger"
+      >
+        {{ error }}
+      </div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate class="space-y-4">
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div>
+          <label for="vehicule-matricule" class="mb-1.5 block text-sm font-medium text-ink">
+            {{ 'vehicules.form.matriculeLabel' | t }}
+          </label>
+          <input
+            id="vehicule-matricule"
+            type="text"
+            formControlName="matricule"
+            [placeholder]="'vehicules.form.matriculePlaceholder' | t"
+            class="w-full rounded-[10px] border border-border bg-surface-subtle px-3.5 py-2.5 text-sm text-ink outline-none transition-colors focus:border-primary focus:bg-surface"
+          />
+          @if (form.controls.matricule.touched && form.controls.matricule.errors) {
+            <p class="mt-1 text-xs font-medium text-danger">
+              {{ 'vehicules.errors.matriculeRequired' | t }}
+            </p>
+          }
+        </div>
+
+        <div>
+          <label for="vehicule-date" class="mb-1.5 block text-sm font-medium text-ink">
+            {{ 'vehicules.form.dateLabel' | t }}
+          </label>
+          <input
+            id="vehicule-date"
+            type="date"
+            formControlName="date"
+            class="w-full rounded-[10px] border border-border bg-surface-subtle px-3.5 py-2.5 text-sm text-ink outline-none transition-colors focus:border-primary focus:bg-surface"
+          />
+          @if (form.controls.date.touched && form.controls.date.errors) {
+            <p class="mt-1 text-xs font-medium text-danger">
+              {{ 'vehicules.errors.dateRequired' | t }}
+            </p>
+          }
+        </div>
+
+        <div>
+          <label for="vehicule-marque" class="mb-1.5 block text-sm font-medium text-ink">
+            {{ 'vehicules.form.marqueLabel' | t }}
+          </label>
+          <input
+            id="vehicule-marque"
+            type="text"
+            formControlName="marque"
+            [placeholder]="'vehicules.form.marquePlaceholder' | t"
+            class="w-full rounded-[10px] border border-border bg-surface-subtle px-3.5 py-2.5 text-sm text-ink outline-none transition-colors focus:border-primary focus:bg-surface"
+          />
+          @if (form.controls.marque.touched && form.controls.marque.errors) {
+            <p class="mt-1 text-xs font-medium text-danger">
+              {{ 'vehicules.errors.marqueRequired' | t }}
+            </p>
+          }
+        </div>
+
+        <div>
+          <label for="vehicule-modele" class="mb-1.5 block text-sm font-medium text-ink">
+            {{ 'vehicules.form.modeleLabel' | t }}
+          </label>
+          <input
+            id="vehicule-modele"
+            type="text"
+            formControlName="modele"
+            [placeholder]="'vehicules.form.modelePlaceholder' | t"
+            class="w-full rounded-[10px] border border-border bg-surface-subtle px-3.5 py-2.5 text-sm text-ink outline-none transition-colors focus:border-primary focus:bg-surface"
+          />
+          @if (form.controls.modele.touched && form.controls.modele.errors) {
+            <p class="mt-1 text-xs font-medium text-danger">
+              {{ 'vehicules.errors.modeleRequired' | t }}
+            </p>
+          }
+        </div>
+      </div>
+
+      <label class="flex cursor-pointer items-center gap-2.5 rounded-[10px] border border-border bg-surface-subtle px-3.5 py-3 text-sm font-medium text-ink">
+        <input
+          type="checkbox"
+          formControlName="disponible"
+          class="h-4 w-4 rounded border-border accent-primary"
+        />
+        <span>{{ 'vehicules.form.disponibleLabel' | t }}</span>
+      </label>
+
+      <div class="flex items-center justify-end gap-3 border-t border-border-subtle pt-4">
+        <button
+          type="button"
+          (click)="cancel.emit()"
+          [disabled]="saving()"
+          class="rounded-[10px] border border-border bg-surface px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-surface-subtle disabled:opacity-60"
+        >
+          {{ 'vehicules.actions.cancel' | t }}
+        </button>
+        <button
+          type="submit"
+          [disabled]="saving()"
+          class="rounded-[10px] bg-primary px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {{ (saving() ? 'vehicules.actions.saving' : 'vehicules.actions.save') | t }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

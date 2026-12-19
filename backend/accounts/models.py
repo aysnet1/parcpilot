@@ -9,7 +9,6 @@ class Role(models.Model):
     SUPER_ADMIN = "SUPER_ADMIN"
     CHEF_DE_PARC = "CHEF_DE_PARC"
     CHAUFFEUR = "CHAUFFEUR"
-    # Roles a SUPER_ADMIN may assign when creating an account.
     CREATABLE = (CHEF_DE_PARC, CHAUFFEUR)
 
     nom = models.CharField(max_length=100, unique=True)
@@ -32,7 +31,7 @@ class UtilisateurManager(BaseUserManager):
 
     def create_user(self, email, password=None, **extra_fields):
         if not email:
-            raise ValueError("An email address is required.")
+            raise ValueError("Email requis.")
         user = self.model(email=self.normalize_email(email), **extra_fields)
         user.set_password(password)
         user.save(using=self._db)
@@ -44,9 +43,9 @@ class UtilisateurManager(BaseUserManager):
         extra_fields.setdefault("actif", True)
 
         if not extra_fields["is_staff"]:
-            raise ValueError("A superuser must have is_staff=True.")
+            raise ValueError("is_staff requis.")
         if not extra_fields["is_superuser"]:
-            raise ValueError("A superuser must have is_superuser=True.")
+            raise ValueError("is_superuser requis.")
         if extra_fields.get("role") is None:
             extra_fields["role"], _ = Role.objects.get_or_create(nom=Role.SUPER_ADMIN)
 

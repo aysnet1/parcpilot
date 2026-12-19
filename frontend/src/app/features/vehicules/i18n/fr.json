@@ -1,4 +1,88 @@
 {
   "navLabel": "Véhicules",
-  "title": "Véhicules"
+  "title": "Liste des véhicules",
+  "subtitle": "Consultez et gérez l'état des véhicules du parc.",
+  "addButton": "Ajouter un véhicule",
+  "kpi": {
+    "total": "Total véhicules",
+    "totalHint": "Parc enregistré",
+    "available": "Disponibles",
+    "availableHint": "Prêts à circuler",
+    "unavailable": "Indisponibles",
+    "unavailableHint": "Hors service ou affectés"
+  },
+  "filters": {
+    "searchPlaceholder": "Rechercher par matricule, marque ou modèle...",
+    "all": "Tous",
+    "available": "Disponibles",
+    "unavailable": "Indisponibles"
+  },
+  "table": {
+    "title": "Parc automobile",
+    "subtitle": "Vue globale des véhicules enregistrés",
+    "resultSingular": "résultat",
+    "resultPlural": "résultats",
+    "matricule": "Matricule",
+    "vehicle": "Véhicule",
+    "date": "Date",
+    "status": "Disponibilité",
+    "actions": "Actions",
+    "loading": "Chargement...",
+    "emptyTitle": "Aucun véhicule trouvé",
+    "emptySubtitle": "Ajoutez un véhicule ou ajustez vos filtres."
+  },
+  "status": {
+    "available": "Disponible",
+    "unavailable": "Indisponible"
+  },
+  "actions": {
+    "view": "Voir",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "saving": "Enregistrement...",
+    "deleting": "Suppression...",
+    "backToList": "Retour à la liste",
+    "checkStatus": "Actualiser l'état"
+  },
+  "form": {
+    "addTitle": "Ajouter un véhicule",
+    "editTitle": "Modifier le véhicule",
+    "subtitle": "Renseignez les informations du véhicule.",
+    "matriculeLabel": "Immatriculation",
+    "matriculePlaceholder": "Ex. 214 TUN 4821",
+    "marqueLabel": "Marque",
+    "marquePlaceholder": "Ex. Peugeot",
+    "modeleLabel": "Modèle",
+    "modelePlaceholder": "Ex. Partner",
+    "dateLabel": "Date",
+    "disponibleLabel": "Véhicule disponible"
+  },
+  "deleteModal": {
+    "title": "Confirmer la suppression",
+    "message": "Voulez-vous vraiment supprimer ce véhicule du parc ?"
+  },
+  "detail": {
+    "breadcrumbRoot": "Véhicules",
+    "sheetTitle": "Fiche véhicule",
+    "infoTitle": "Informations générales",
+    "statusCardTitle": "Disponibilité actuelle",
+    "idLabel": "Identifiant",
+    "matriculeLabel": "Matricule",
+    "marqueLabel": "Marque",
+    "modeleLabel": "Modèle",
+    "dateLabel": "Date",
+    "statusLabel": "État"
+  },
+  "errors": {
+    "matriculeRequired": "Matricule requis.",
+    "marqueRequired": "Marque requise.",
+    "modeleRequired": "Modèle requis.",
+    "dateRequired": "Date requise.",
+    "loadFailed": "Chargement impossible.",
+    "saveFailed": "Enregistrement impossible.",
+    "deleteFailed": "Suppression impossible.",
+    "notFound": "Véhicule introuvable."
+  }
 }

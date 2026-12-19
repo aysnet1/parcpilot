@@ -1,5 +1,27 @@
 {
+  "brandTitle": "PARCPILOT",
+  "brandTagline": "Pilotage centralisé du parc automobile",
+  "heroTitle": "Gérez votre flotte avec précision",
+  "heroSubtitle": "Suivez la disponibilité des véhicules et des chauffeurs en temps réel.",
+  "featureFleetTitle": "Parc véhicules",
+  "featureFleetDesc": "Suivi des immatriculations et de la disponibilité.",
+  "featureAccessTitle": "Accès sécurisé",
+  "featureAccessDesc": "Espace réservé aux comptes autorisés.",
   "title": "Bon retour parmi nous",
   "subtitle": "Connectez-vous à votre espace de gestion du parc.",
-  "submit": "Se connecter"
+  "emailLabel": "Adresse email",
+  "emailPlaceholder": "nom@entreprise.tn",
+  "passwordLabel": "Mot de passe",
+  "passwordPlaceholder": "Votre mot de passe",
+  "showPassword": "Afficher",
+  "hidePassword": "Masquer",
+  "rememberMe": "Se souvenir de moi",
+  "submit": "Se connecter",
+  "submitting": "Connexion...",
+  "errors": {
+    "emailRequired": "Email requis.",
+    "emailInvalid": "Email invalide.",
+    "passwordRequired": "Mot de passe requis.",
+    "loginFailed": "Identifiants invalides."
+  }
 }

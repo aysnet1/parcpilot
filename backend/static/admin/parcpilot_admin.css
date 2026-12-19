@@ -1,0 +1,167 @@
+:root {
+  --primary: #14243D;
+  --secondary: #1D3352;
+  --accent: #E6EEFC;
+  --primary-fg: #FFFFFF;
+  --body-fg: #182234;
+  --body-bg: #F4F6F9;
+  --body-quiet-color: #6B7587;
+  --body-loud-color: #182234;
+  --header-color: #FFFFFF;
+  --header-branding-color: #FFFFFF;
+  --header-bg: #14243D;
+  --header-link-color: #E6EEFC;
+  --breadcrumbs-fg: #6B7587;
+  --breadcrumbs-link-fg: #2459D6;
+  --breadcrumbs-bg: #FFFFFF;
+  --link-fg: #2459D6;
+  --link-hover-color: #1C47B0;
+  --link-selected-fg: #1C47B0;
+  --hairline-color: #ECEEF2;
+  --border-color: #E3E7EE;
+  --darkened-bg: #F7F8FA;
+  --selected-bg: #E6EEFC;
+  --selected-row: #E6EEFC;
+  --button-fg: #FFFFFF;
+  --button-bg: #2459D6;
+  --button-hover-bg: #1C47B0;
+  --default-button-bg: #2459D6;
+  --default-button-hover-bg: #1C47B0;
+  --delete-button-bg: #C4372F;
+  --delete-button-hover-bg: #A32A23;
+  --message-success-bg: #E3F4EA;
+  --message-warning-bg: #FDF0D9;
+  --message-error-bg: #FCECEB;
+}
+
+body {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+#header {
+  padding: 12px 24px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.pp-admin-brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+}
+
+.pp-admin-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #177E72;
+  color: #FFFFFF;
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.pp-admin-titles {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.pp-admin-name {
+  color: #FFFFFF;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.04em;
+}
+
+.pp-admin-sub {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+div.breadcrumbs {
+  border-bottom: 1px solid var(--border-color);
+  padding: 12px 24px;
+  font-size: 13px;
+}
+
+#content {
+  padding: 24px 28px;
+}
+
+.module,
+#changelist,
+.submit-row,
+.dashboard .module {
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(24, 34, 52, 0.04);
+}
+
+.module h2,
+.module caption,
+.inline-group h2 {
+  background: #1D3352;
+  color: #FFFFFF;
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  padding: 10px 14px;
+}
+
+.button,
+input[type="submit"],
+input[type="button"],
+.submit-row input,
+a.button {
+  border-radius: 8px;
+  font-weight: 600;
+  padding: 8px 16px;
+}
+
+input[type="text"],
+input[type="password"],
+input[type="email"],
+input[type="url"],
+input[type="number"],
+textarea,
+select {
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  padding: 7px 10px;
+}
+
+#result_list th,
+#result_list td {
+  padding: 12px 14px;
+  vertical-align: middle;
+}
+
+.pp-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.pp-badge-success {
+  background: #E3F4EA;
+  color: #1D7F4E;
+}
+
+.pp-badge-neutral {
+  background: #EEF0F4;
+  color: #596579;
+}
+
+.pp-badge-role {
+  background: #E6EEFC;
+  color: #2459D6;
+}

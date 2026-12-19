@@ -38,6 +38,7 @@ class AuthenticationApiTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 401)
+        self.assertEqual(response.json()["detail"], "Identifiants invalides.")
 
     def test_logout_revokes_token(self):
         login_response = self.client.post(
@@ -52,7 +53,9 @@ class AuthenticationApiTests(TestCase):
         logout_response = self.client.post("/api/v1/auth/logout", **headers)
         self.assertEqual(logout_response.status_code, 204)
         self.assertEqual(logout_response.content, b"")
-        self.assertEqual(self.client.get("/api/v1/auth/me", **headers).status_code, 401)
+        me_after_logout = self.client.get("/api/v1/auth/me", **headers)
+        self.assertEqual(me_after_logout.status_code, 401)
+        self.assertEqual(me_after_logout.json()["detail"], "Jeton invalide.")
 
 
 class CreateUtilisateurApiTests(TestCase):
@@ -106,15 +109,21 @@ class CreateUtilisateurApiTests(TestCase):
             self.assertEqual(self.client.get("/api/v1/auth/me", **self._token(email)).status_code, 200)
 
     def test_non_super_admin_is_forbidden(self):
-        self.assertEqual(self._create(self._token("chef@example.com")).status_code, 403)
+        response = self._create(self._token("chef@example.com"))
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(response.json()["detail"], "Accès refusé.")
 
     def test_missing_token_is_rejected(self):
-        self.assertEqual(self._create({}).status_code, 401)
+        response = self._create({})
+        self.assertEqual(response.status_code, 401)
+        self.assertEqual(response.json()["detail"], "Jeton invalide.")
 
     def test_super_admin_role_cannot_be_assigned(self):
         response = self._create(self._token("admin@example.com"), role=Role.SUPER_ADMIN)
         self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.json()["detail"], "Rôle invalide.")
 
     def test_duplicate_email_is_rejected(self):
         response = self._create(self._token("admin@example.com"), email="CHEF@example.com")
         self.assertEqual(response.status_code, 409)
+        self.assertEqual(response.json()["detail"], "Email déjà utilisé.")

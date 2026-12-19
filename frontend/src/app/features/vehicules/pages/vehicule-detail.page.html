@@ -1,0 +1,157 @@
+<div class="space-y-6">
+  <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+    <nav class="flex items-center gap-2 text-sm text-muted">
+      <a routerLink="/vehicules" class="transition-colors hover:text-primary">
+        {{ 'vehicules.detail.breadcrumbRoot' | t }}
+      </a>
+      <span>/</span>
+      <span class="font-semibold text-ink">
+        {{ store.selectedVehicule()?.matricule ?? ('vehicules.detail.sheetTitle' | t) }}
+      </span>
+    </nav>
+
+    <a
+      routerLink="/vehicules"
+      class="inline-flex items-center gap-2 rounded-[10px] border border-border bg-surface px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-surface-subtle"
+    >
+      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M19 12H5m6-6-6 6 6 6" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      <span>{{ 'vehicules.actions.backToList' | t }}</span>
+    </a>
+  </div>
+
+  @if (store.error(); as error) {
+    @if (!editModalOpen() && !deleteModalOpen()) {
+      <div
+        role="alert"
+        class="rounded-[10px] border border-danger/20 bg-danger-bg px-4 py-3 text-sm font-medium text-danger"
+      >
+        {{ error }}
+      </div>
+    }
+  }
+
+  @if (store.loading()) {
+    <div class="rounded-[14px] border border-border bg-surface p-10 text-center text-sm text-muted">
+      {{ 'vehicules.table.loading' | t }}
+    </div>
+  } @else if (store.selectedVehicule(); as vehicule) {
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <section class="rounded-[14px] border border-border bg-surface p-6 lg:col-span-4">
+        <div class="flex items-center gap-4">
+          <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-soft text-primary">
+            <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M5 17h14M7 17v2m10-2v2M4 13l2-6h12l2 6v4H4v-4Z" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="truncate text-xl font-bold text-ink">{{ vehicule.matricule }}</h1>
+            <p class="text-sm text-muted">{{ vehicule.marque }} {{ vehicule.modele }}</p>
+          </div>
+        </div>
+
+        <div class="mt-5">
+          @if (vehicule.disponible) {
+            <span class="inline-flex items-center rounded-full bg-success-bg px-3 py-1 text-xs font-semibold text-success-text">
+              {{ 'vehicules.status.available' | t }}
+            </span>
+          } @else {
+            <span class="inline-flex items-center rounded-full bg-neutral-bg px-3 py-1 text-xs font-semibold text-neutral-text">
+              {{ 'vehicules.status.unavailable' | t }}
+            </span>
+          }
+        </div>
+
+        <div class="mt-6 flex flex-col gap-2.5 border-t border-border-subtle pt-5">
+          <button
+            type="button"
+            (click)="openEditModal()"
+            class="w-full rounded-[10px] bg-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-hover"
+          >
+            {{ 'vehicules.actions.edit' | t }}
+          </button>
+          <button
+            type="button"
+            (click)="openDeleteModal()"
+            class="w-full rounded-[10px] border border-danger/25 bg-danger-bg px-4 py-2.5 text-sm font-semibold text-danger transition-opacity hover:opacity-85"
+          >
+            {{ 'vehicules.actions.delete' | t }}
+          </button>
+        </div>
+      </section>
+
+      <div class="space-y-6 lg:col-span-8">
+        <section class="flex flex-col justify-between gap-4 rounded-[14px] border border-border bg-surface p-6 sm:flex-row sm:items-center">
+          <div>
+            <p class="text-xs font-semibold tracking-wider text-subtle uppercase">
+              {{ 'vehicules.detail.statusCardTitle' | t }}
+            </p>
+            <p class="mt-1 text-lg font-bold text-ink">
+              {{ (vehicule.disponible ? 'vehicules.status.available' : 'vehicules.status.unavailable') | t }}
+            </p>
+          </div>
+          <button
+            type="button"
+            (click)="refreshStatus()"
+            class="rounded-[10px] border border-border bg-surface-subtle px-4 py-2 text-xs font-semibold text-ink transition-colors hover:bg-border-subtle"
+          >
+            {{ 'vehicules.actions.checkStatus' | t }}
+          </button>
+        </section>
+
+        <section class="rounded-[14px] border border-border bg-surface p-6">
+          <h2 class="mb-4 text-base font-bold text-ink">{{ 'vehicules.detail.infoTitle' | t }}</h2>
+          <dl class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div class="rounded-[10px] bg-surface-subtle p-4">
+              <dt class="text-xs font-medium text-muted">{{ 'vehicules.detail.idLabel' | t }}</dt>
+              <dd class="mt-1 text-sm font-semibold text-ink">#{{ vehicule.id }}</dd>
+            </div>
+            <div class="rounded-[10px] bg-surface-subtle p-4">
+              <dt class="text-xs font-medium text-muted">{{ 'vehicules.detail.matriculeLabel' | t }}</dt>
+              <dd class="mt-1 text-sm font-semibold text-ink">{{ vehicule.matricule }}</dd>
+            </div>
+            <div class="rounded-[10px] bg-surface-subtle p-4">
+              <dt class="text-xs font-medium text-muted">{{ 'vehicules.detail.marqueLabel' | t }}</dt>
+              <dd class="mt-1 text-sm font-semibold text-ink">{{ vehicule.marque }}</dd>
+            </div>
+            <div class="rounded-[10px] bg-surface-subtle p-4">
+              <dt class="text-xs font-medium text-muted">{{ 'vehicules.detail.modeleLabel' | t }}</dt>
+              <dd class="mt-1 text-sm font-semibold text-ink">{{ vehicule.modele }}</dd>
+            </div>
+            <div class="rounded-[10px] bg-surface-subtle p-4">
+              <dt class="text-xs font-medium text-muted">{{ 'vehicules.detail.dateLabel' | t }}</dt>
+              <dd class="mt-1 text-sm font-semibold text-ink">{{ vehicule.date }}</dd>
+            </div>
+            <div class="rounded-[10px] bg-surface-subtle p-4">
+              <dt class="text-xs font-medium text-muted">{{ 'vehicules.detail.statusLabel' | t }}</dt>
+              <dd class="mt-1 text-sm font-semibold text-ink">
+                {{ (vehicule.disponible ? 'vehicules.status.available' : 'vehicules.status.unavailable') | t }}
+              </dd>
+            </div>
+          </dl>
+        </section>
+      </div>
+    </div>
+
+    @if (editModalOpen()) {
+      <pp-vehicule-form-modal
+        [vehicule]="vehicule"
+        [saving]="store.saving()"
+        [apiError]="store.error()"
+        (save)="onSave($event)"
+        (cancel)="closeEditModal()"
+      />
+    }
+
+    @if (deleteModalOpen()) {
+      <pp-vehicule-delete-modal
+        [vehicule]="vehicule"
+        [saving]="store.saving()"
+        [apiError]="store.error()"
+        (confirm)="onConfirmDelete()"
+        (cancel)="closeDeleteModal()"
+      />
+    }
+  }
+</div>
