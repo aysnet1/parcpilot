@@ -18,8 +18,8 @@
     "unavailable": "Indisponibles"
   },
   "table": {
-    "title": "Parc automobile",
-    "subtitle": "Vue globale des véhicules enregistrés",
+    "title": "Liste des véhicules",
+    "subtitle": "",
     "resultSingular": "résultat",
     "resultPlural": "résultats",
     "matricule": "Matricule",

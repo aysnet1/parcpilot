@@ -8,7 +8,7 @@
     <button
       type="button"
       (click)="openAddModal()"
-      class="inline-flex items-center justify-center gap-2 rounded-[10px] bg-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-hover"
+      class="inline-flex items-center justify-center gap-2 rounded-control bg-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-hover"
     >
       <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
         <path d="M12 5v14M5 12h14" stroke-linecap="round" stroke-linejoin="round" />
@@ -18,7 +18,7 @@
   </div>
 
   <div class="grid grid-cols-1 gap-5 md:grid-cols-3">
-    <div class="rounded-[14px] border border-border bg-surface p-5">
+    <div class="rounded-card border border-border bg-surface p-5">
       <div class="flex items-center justify-between">
         <span class="text-xs font-semibold tracking-wider text-subtle uppercase">
           {{ 'vehicules.kpi.total' | t }}
@@ -33,7 +33,7 @@
       <p class="mt-1 text-xs text-muted">{{ 'vehicules.kpi.totalHint' | t }}</p>
     </div>
 
-    <div class="rounded-[14px] border border-border bg-surface p-5">
+    <div class="rounded-card border border-border bg-surface p-5">
       <div class="flex items-center justify-between">
         <span class="text-xs font-semibold tracking-wider text-subtle uppercase">
           {{ 'vehicules.kpi.available' | t }}
@@ -48,7 +48,7 @@
       <p class="mt-1 text-xs text-muted">{{ 'vehicules.kpi.availableHint' | t }}</p>
     </div>
 
-    <div class="rounded-[14px] border border-border bg-surface p-5">
+    <div class="rounded-card border border-border bg-surface p-5">
       <div class="flex items-center justify-between">
         <span class="text-xs font-semibold tracking-wider text-subtle uppercase">
           {{ 'vehicules.kpi.unavailable' | t }}
@@ -69,14 +69,14 @@
     @if (!formModalOpen() && !deletingVehicule()) {
       <div
         role="alert"
-        class="rounded-[10px] border border-danger/20 bg-danger-bg px-4 py-3 text-sm font-medium text-danger"
+        class="rounded-control border border-danger/20 bg-danger-bg px-4 py-3 text-sm font-medium text-danger"
       >
         {{ error }}
       </div>
     }
   }
 
-  <section class="rounded-[14px] border border-border bg-surface">
+  <section class="rounded-card border border-border bg-surface">
     <div class="flex flex-col justify-between gap-4 border-b border-border-subtle p-5 lg:flex-row lg:items-center">
       <div>
         <h2 class="text-base font-bold text-ink">{{ 'vehicules.table.title' | t }}</h2>
@@ -89,10 +89,10 @@
           [value]="store.searchQuery()"
           (input)="onSearchInput($event)"
           [placeholder]="'vehicules.filters.searchPlaceholder' | t"
-          class="w-full rounded-[10px] border border-border bg-surface-subtle px-3.5 py-2 text-sm text-ink outline-none transition-colors focus:border-primary focus:bg-surface sm:w-72"
+          class="w-full rounded-control border border-border bg-surface-subtle px-3.5 py-2 text-sm text-ink outline-none transition-colors focus:border-primary focus:bg-surface sm:w-72"
         />
 
-        <div class="inline-flex rounded-[10px] border border-border bg-surface-subtle p-1">
+        <div class="inline-flex rounded-control border border-border bg-surface-subtle p-1">
           <button
             type="button"
             (click)="setAvailability('all')"
