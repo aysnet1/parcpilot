@@ -120,7 +120,7 @@ def create_utilisateur(request):
 
 @csrf_exempt
 def me(request):
-    if request.method != "GET":
+    if request.method not in ("GET", "PATCH"):
         return JsonResponse({"detail": "Méthode non autorisée."}, status=405)
 
     authenticated = authenticate_bearer_token(request)
@@ -130,4 +130,65 @@ def me(request):
     user = authenticated[0]
     if user.role_id is None:
         return JsonResponse({"detail": "Aucun rôle attribué."}, status=403)
+
+    if request.method == "GET":
+        return JsonResponse(serialize_user(user))
+
+    data = read_json_body(request)
+    if not isinstance(data, dict):
+        return JsonResponse({"detail": "JSON invalide."}, status=400)
+
+    updates = {}
+    for field in ("nom", "prenom", "email"):
+        if field not in data:
+            continue
+        value = data[field]
+        if not isinstance(value, str) or not value.strip():
+            return JsonResponse({"detail": "Champs obligatoires manquants."}, status=400)
+        updates[field] = value.strip()
+
+    if "email" in updates:
+        email = Utilisateur.objects.normalize_email(updates["email"])
+        try:
+            validate_email(email)
+        except ValidationError:
+            return JsonResponse({"detail": "Email invalide."}, status=400)
+        if Utilisateur.objects.filter(email__iexact=email).exclude(pk=user.pk).exists():
+            return JsonResponse({"detail": "Email déjà utilisé."}, status=409)
+        updates["email"] = email
+
+    for field, value in updates.items():
+        setattr(user, field, value)
+    if updates:
+        user.save(update_fields=list(updates))
     return JsonResponse(serialize_user(user))
+
+
+@csrf_exempt
+def change_password(request):
+    if request.method != "POST":
+        return JsonResponse({"detail": "Méthode non autorisée."}, status=405)
+
+    authenticated = authenticate_bearer_token(request)
+    if authenticated is None:
+        return JsonResponse({"detail": "Jeton invalide."}, status=401)
+    user = authenticated[0]
+
+    data = read_json_body(request)
+    if not isinstance(data, dict):
+        return JsonResponse({"detail": "JSON invalide."}, status=400)
+
+    current = data.get("ancienMotDePasse")
+    new = data.get("nouveauMotDePasse")
+    if not isinstance(current, str) or not isinstance(new, str) or not current or not new:
+        return JsonResponse({"detail": "Champs obligatoires manquants."}, status=400)
+    if not user.check_password(current):
+        return JsonResponse({"detail": "Mot de passe actuel incorrect."}, status=400)
+    try:
+        validate_password(new, user)
+    except ValidationError as error:
+        return JsonResponse({"detail": " ".join(error.messages) or "Mot de passe invalide."}, status=400)
+
+    user.set_password(new)
+    user.save(update_fields=["password"])
+    return HttpResponse(status=204)

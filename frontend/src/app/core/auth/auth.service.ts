@@ -7,6 +7,8 @@ import {
   AuthUser,
   LoginRequest,
   LoginResponse,
+  PasswordChangeRequest,
+  ProfileUpdateRequest,
   UserRole,
   UtilisateurDto,
 } from './auth.models';
@@ -87,14 +89,27 @@ export class AuthService {
   fetchMe(): Observable<AuthUser> {
     return this.http.get<UtilisateurDto>(`${this.apiUrl}/me`).pipe(
       map((dto) => mapUtilisateurToAuthUser(dto)),
-      tap((user) => {
-        const token = this._token();
-        if (token) {
-          const remember = this.readStorage(localStorage, TOKEN_KEY) !== null;
-          this.persistSession(token, user, remember);
-        }
-      })
+      tap((user) => this.refreshStoredUser(user))
     );
+  }
+
+  private refreshStoredUser(user: AuthUser): void {
+    const token = this._token();
+    if (token) {
+      const remember = this.readStorage(localStorage, TOKEN_KEY) !== null;
+      this.persistSession(token, user, remember);
+    }
+  }
+
+  updateProfile(payload: ProfileUpdateRequest): Observable<AuthUser> {
+    return this.http.patch<UtilisateurDto>(`${this.apiUrl}/me`, payload).pipe(
+      map((dto) => mapUtilisateurToAuthUser(dto)),
+      tap((user) => this.refreshStoredUser(user))
+    );
+  }
+
+  changePassword(payload: PasswordChangeRequest): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/me/password`, payload);
   }
 
   logout(): void {

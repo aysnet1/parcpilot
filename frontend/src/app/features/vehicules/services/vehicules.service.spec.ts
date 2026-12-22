@@ -16,6 +16,8 @@ describe('VehiculesService', () => {
     modele: 'Partner',
     date: '2024-05-10',
     disponible: true,
+    etat: 'DISPONIBLE',
+    kilometragePhoto: null,
   };
 
   beforeEach(() => {
@@ -51,7 +53,7 @@ describe('VehiculesService', () => {
       marque: 'Peugeot',
       modele: 'Partner',
       date: '2024-05-10',
-      disponible: true,
+      etat: 'DISPONIBLE',
     };
 
     service.create(payload).subscribe((created) => {
@@ -66,14 +68,14 @@ describe('VehiculesService', () => {
     });
     const etatReq = httpMock.expectOne(`${environment.apiBaseUrl}/vehicules/1/etat`);
     expect(etatReq.request.method).toBe('GET');
-    etatReq.flush({ disponible: true });
+    etatReq.flush({ disponible: true, etat: 'DISPONIBLE' });
 
-    service.update(1, { ...payload, disponible: false }).subscribe((updated) => {
+    service.update(1, { ...payload, etat: 'EN_PANNE' }).subscribe((updated) => {
       expect(updated.disponible).toBe(false);
     });
     const updateReq = httpMock.expectOne(`${environment.apiBaseUrl}/vehicules/1`);
     expect(updateReq.request.method).toBe('PUT');
-    updateReq.flush({ ...sample, disponible: false });
+    updateReq.flush({ ...sample, disponible: false, etat: 'EN_PANNE' });
 
     service.delete(1).subscribe();
     const deleteReq = httpMock.expectOne(`${environment.apiBaseUrl}/vehicules/1`);

@@ -93,4 +93,26 @@ describe('AuthService', () => {
     expect(auth.getAccessToken()).toBeNull();
     expect(navigateByUrl).toHaveBeenLastCalledWith('/login');
   });
+
+  it('updates the profile and keeps the session in sync', () => {
+    auth.login({ email: 'yasmine.mansour@parc.tn', password: 'secret', rememberMe: true }).subscribe();
+    httpMock.expectOne(`${environment.apiBaseUrl}/auth/login`).flush(mockLoginResponse);
+
+    auth.updateProfile({ nom: 'Trabelsi', prenom: 'Sami', email: 'sami@parc.tn' }).subscribe();
+    const req = httpMock.expectOne(`${environment.apiBaseUrl}/auth/me`);
+    expect(req.request.method).toBe('PATCH');
+    req.flush({ ...mockLoginResponse.user, nom: 'Trabelsi', prenom: 'Sami', email: 'sami@parc.tn' });
+
+    expect(auth.currentUser()?.fullName).toBe('Sami Trabelsi');
+    expect(auth.currentUser()?.initials).toBe('ST');
+    expect(JSON.parse(localStorage.getItem('parcpilot_user') ?? '{}').email).toBe('sami@parc.tn');
+  });
+
+  it('posts a password change', () => {
+    auth.changePassword({ ancienMotDePasse: 'old', nouveauMotDePasse: 'Nouveau-mdp-42' }).subscribe();
+    const req = httpMock.expectOne(`${environment.apiBaseUrl}/auth/me/password`);
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ ancienMotDePasse: 'old', nouveauMotDePasse: 'Nouveau-mdp-42' });
+    req.flush(null, { status: 204, statusText: 'No Content' });
+  });
 });

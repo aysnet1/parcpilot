@@ -13,9 +13,7 @@
   },
   "filters": {
     "searchPlaceholder": "Rechercher par matricule, marque ou modèle...",
-    "all": "Tous",
-    "available": "Disponibles",
-    "unavailable": "Indisponibles"
+    "allEtats": "Tous les états"
   },
   "table": {
     "title": "Liste des véhicules",
@@ -25,11 +23,25 @@
     "matricule": "Matricule",
     "vehicle": "Véhicule",
     "date": "Date",
-    "status": "Disponibilité",
+    "status": "État",
     "actions": "Actions",
     "loading": "Chargement...",
     "emptyTitle": "Aucun véhicule trouvé",
     "emptySubtitle": "Ajoutez un véhicule ou ajustez vos filtres."
+  },
+  "etats": {
+    "DISPONIBLE": "Disponible",
+    "AFFECTE": "Affecté",
+    "EN_MAINTENANCE": "En maintenance",
+    "EN_PANNE": "En panne",
+    "HORS_SERVICE": "Hors service"
+  },
+  "etatHints": {
+    "DISPONIBLE": "Prêt à être affecté",
+    "AFFECTE": "En mission avec un chauffeur",
+    "EN_MAINTENANCE": "Entretien ou révision en cours",
+    "EN_PANNE": "Immobilisé, réparation nécessaire",
+    "HORS_SERVICE": "Retiré du parc actif"
   },
   "status": {
     "available": "Disponible",
@@ -53,11 +65,26 @@
     "matriculeLabel": "Immatriculation",
     "matriculePlaceholder": "Ex. 214 TUN 4821",
     "marqueLabel": "Marque",
-    "marquePlaceholder": "Ex. Peugeot",
+    "marquePlaceholder": "Sélectionner une marque",
     "modeleLabel": "Modèle",
-    "modelePlaceholder": "Ex. Partner",
+    "modelePlaceholder": "Sélectionner un modèle",
     "dateLabel": "Date",
-    "disponibleLabel": "Véhicule disponible"
+    "disponibleLabel": "Véhicule disponible",
+    "etatLabel": "État du véhicule",
+    "etatPlaceholder": "Sélectionner un état",
+    "photoLabel": "Photo du kilométrage",
+    "photoHint": "Image du compteur (JPG, PNG, WEBP), 5 Mo max.",
+    "photoEmpty": "Aucune photo sélectionnée",
+    "photoCurrent": "Photo actuelle",
+    "photoChoose": "Choisir une photo",
+    "photoReplace": "Remplacer",
+    "photoRemove": "Retirer"
+  },
+  "toast": {
+    "created": "Véhicule {{matricule}} ajouté avec succès.",
+    "updated": "Véhicule {{matricule}} mis à jour.",
+    "deleted": "Véhicule supprimé.",
+    "statusRefreshed": "État du véhicule actualisé."
   },
   "deleteModal": {
     "title": "Confirmer la suppression",
@@ -73,13 +100,18 @@
     "marqueLabel": "Marque",
     "modeleLabel": "Modèle",
     "dateLabel": "Date",
-    "statusLabel": "État"
+    "statusLabel": "État",
+    "photoTitle": "Photo du kilométrage",
+    "photoEmpty": "Aucune photo du kilométrage."
   },
   "errors": {
     "matriculeRequired": "Matricule requis.",
     "marqueRequired": "Marque requise.",
     "modeleRequired": "Modèle requis.",
     "dateRequired": "Date requise.",
+    "photoRequired": "Photo du kilométrage requise.",
+    "photoInvalid": "Le fichier doit être une image.",
+    "photoTooLarge": "La photo dépasse 5 Mo.",
     "loadFailed": "Chargement impossible.",
     "saveFailed": "Enregistrement impossible.",
     "deleteFailed": "Suppression impossible.",

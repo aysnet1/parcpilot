@@ -77,13 +77,13 @@
   }
 
   <section class="rounded-card border border-border bg-surface">
-    <div class="flex flex-col justify-between gap-4 border-b border-border-subtle p-5 lg:flex-row lg:items-center">
-      <div>
+    <div class="flex flex-col justify-between gap-4 border-b border-border-subtle p-5 xl:flex-row xl:items-center">
+      <div class="shrink-0">
         <h2 class="text-base font-bold text-ink">{{ 'vehicules.table.title' | t }}</h2>
         <p class="text-xs text-muted">{{ 'vehicules.table.subtitle' | t }}</p>
       </div>
 
-      <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+      <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center lg:justify-end">
         <input
           type="search"
           [value]="store.searchQuery()"
@@ -92,41 +92,17 @@
           class="w-full rounded-control border border-border bg-surface-subtle px-3.5 py-2 text-sm text-ink outline-none transition-colors focus:border-primary focus:bg-surface sm:w-72"
         />
 
-        <div class="inline-flex rounded-control border border-border bg-surface-subtle p-1">
-          <button
-            type="button"
-            (click)="setAvailability('all')"
-            [class]="
-              store.availabilityFilter() === 'all'
-                ? 'rounded-lg bg-surface px-3 py-1.5 text-xs font-semibold text-primary shadow-xs'
-                : 'rounded-lg px-3 py-1.5 text-xs font-medium text-muted hover:text-ink'
-            "
-          >
-            {{ 'vehicules.filters.all' | t }}
-          </button>
-          <button
-            type="button"
-            (click)="setAvailability('available')"
-            [class]="
-              store.availabilityFilter() === 'available'
-                ? 'rounded-lg bg-surface px-3 py-1.5 text-xs font-semibold text-primary shadow-xs'
-                : 'rounded-lg px-3 py-1.5 text-xs font-medium text-muted hover:text-ink'
-            "
-          >
-            {{ 'vehicules.filters.available' | t }}
-          </button>
-          <button
-            type="button"
-            (click)="setAvailability('unavailable')"
-            [class]="
-              store.availabilityFilter() === 'unavailable'
-                ? 'rounded-lg bg-surface px-3 py-1.5 text-xs font-semibold text-primary shadow-xs'
-                : 'rounded-lg px-3 py-1.5 text-xs font-medium text-muted hover:text-ink'
-            "
-          >
-            {{ 'vehicules.filters.unavailable' | t }}
-          </button>
-        </div>
+        <select
+          [value]="store.etatFilter() ?? ''"
+          (change)="onEtatFilterChange($event)"
+          [attr.aria-label]="'vehicules.table.status' | t"
+          class="rounded-control border border-border bg-surface-subtle px-3 py-2 text-xs font-medium text-ink outline-none transition-colors focus:border-primary focus:bg-surface"
+        >
+          <option value="">{{ 'vehicules.filters.allEtats' | t }}</option>
+          @for (etat of etats; track etat) {
+            <option [value]="etat" [selected]="store.etatFilter() === etat">{{ 'vehicules.etats.' + etat | t }}</option>
+          }
+        </select>
 
         <span class="text-xs font-medium whitespace-nowrap text-muted">
           {{ store.totalCount() }}
@@ -180,39 +156,24 @@
                 </td>
                 <td class="px-5 py-4 text-muted">{{ vehicule.date }}</td>
                 <td class="px-5 py-4">
-                  @if (vehicule.disponible) {
-                    <span class="inline-flex items-center rounded-full bg-success-bg px-2.5 py-1 text-xs font-semibold text-success-text">
-                      {{ 'vehicules.status.available' | t }}
-                    </span>
-                  } @else {
-                    <span class="inline-flex items-center rounded-full bg-neutral-bg px-2.5 py-1 text-xs font-semibold text-neutral-text">
-                      {{ 'vehicules.status.unavailable' | t }}
-                    </span>
-                  }
+                  <pp-vehicule-etat-badge [etat]="vehicule.etat" />
                 </td>
                 <td class="px-5 py-4 text-end">
-                  <div class="inline-flex items-center justify-end gap-2">
-                    <a
-                      [routerLink]="['/vehicules', vehicule.id]"
-                      class="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-surface-subtle"
-                    >
-                      {{ 'vehicules.actions.view' | t }}
-                    </a>
-                    <button
-                      type="button"
-                      (click)="openEditModal(vehicule)"
-                      class="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-primary transition-colors hover:bg-primary-soft"
-                    >
-                      {{ 'vehicules.actions.edit' | t }}
-                    </button>
-                    <button
-                      type="button"
-                      (click)="openDeleteModal(vehicule)"
-                      class="rounded-lg border border-danger/25 bg-danger-bg px-2.5 py-1.5 text-xs font-medium text-danger transition-opacity hover:opacity-85"
-                    >
-                      {{ 'vehicules.actions.delete' | t }}
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    (click)="toggleMenu(vehicule, $event)"
+                    [attr.aria-expanded]="actionMenu()?.vehicule?.id === vehicule.id"
+                    aria-haspopup="menu"
+                    [attr.aria-label]="'vehicules.table.actions' | t"
+                    class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface-subtle hover:text-ink"
+                    [class.bg-surface-subtle]="actionMenu()?.vehicule?.id === vehicule.id"
+                  >
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
+                      <circle cx="12" cy="5" r="1.8" />
+                      <circle cx="12" cy="12" r="1.8" />
+                      <circle cx="12" cy="19" r="1.8" />
+                    </svg>
+                  </button>
                 </td>
               </tr>
             }
@@ -221,6 +182,52 @@
       </div>
     }
   </section>
+
+  @if (actionMenu(); as menu) {
+    <div
+      role="menu"
+      class="fixed z-40 w-44 rounded-xl border border-border bg-surface p-1.5 shadow-lg"
+      [style.top.px]="menu.top"
+      [style.right.px]="menu.right"
+      (click)="$event.stopPropagation()"
+    >
+      <a
+        role="menuitem"
+        [routerLink]="['/vehicules', menu.vehicule.id]"
+        (click)="closeMenu()"
+        class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-ink transition-colors hover:bg-surface-subtle"
+      >
+        <svg class="h-4 w-4 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" stroke-linejoin="round" />
+          <circle cx="12" cy="12" r="3" />
+        </svg>
+        {{ 'vehicules.actions.view' | t }}
+      </a>
+      <button
+        type="button"
+        role="menuitem"
+        (click)="openEditModal(menu.vehicule)"
+        class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-ink transition-colors hover:bg-surface-subtle"
+      >
+        <svg class="h-4 w-4 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 20h4L19 9l-4-4L4 16v4Z" stroke-linejoin="round" />
+        </svg>
+        {{ 'vehicules.actions.edit' | t }}
+      </button>
+      <div class="my-1 h-px bg-border-subtle"></div>
+      <button
+        type="button"
+        role="menuitem"
+        (click)="openDeleteModal(menu.vehicule)"
+        class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-danger transition-colors hover:bg-danger-bg"
+      >
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        {{ 'vehicules.actions.delete' | t }}
+      </button>
+    </div>
+  }
 
   @if (formModalOpen()) {
     <pp-vehicule-form-modal

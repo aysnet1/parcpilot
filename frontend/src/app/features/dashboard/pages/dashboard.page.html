@@ -1,3 +1,33 @@
-<section class="rounded-2xl border border-border bg-surface p-8">
-  <h1 class="text-2xl font-bold text-ink">{{ 'dashboard.title' | t }}</h1>
-</section>
+<div class="space-y-6">
+  <div>
+    <h1 class="text-2xl font-bold text-ink sm:text-[28px]">{{ greeting() }}</h1>
+    <p class="mt-1 text-sm text-muted">
+      {{ (isChauffeur() ? 'dashboard.chauffeur.subtitle' : 'dashboard.chef.subtitle') | t }}
+    </p>
+  </div>
+
+  @if (loading()) {
+    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+      @for (i of [1, 2, 3, 4]; track i) {
+        <div class="h-[118px] animate-pulse rounded-card border border-border bg-surface"></div>
+      }
+    </div>
+  } @else if (error(); as message) {
+    <div class="flex flex-col items-center gap-3 rounded-card border border-danger/20 bg-danger-bg p-8 text-center">
+      <p class="text-sm font-medium text-danger">{{ message }}</p>
+      <button
+        type="button"
+        (click)="load()"
+        class="rounded-control border border-border bg-surface px-4 py-2 text-sm font-semibold text-ink hover:bg-surface-subtle"
+      >
+        {{ 'dashboard.retry' | t }}
+      </button>
+    </div>
+  } @else if (summary(); as data) {
+    @if (isChauffeur()) {
+      <pp-chauffeur-dashboard [summary]="data" [vehicules]="vehicules()" />
+    } @else {
+      <pp-chef-dashboard [summary]="data" [vehicules]="vehicules()" />
+    }
+  }
+</div>

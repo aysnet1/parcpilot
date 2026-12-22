@@ -1,4 +1,53 @@
 {
   "navLabel": "Tableau de bord",
-  "title": "Tableau de bord"
+  "title": "Tableau de bord",
+  "greeting": "Bonjour, {{prenom}}",
+  "loading": "Chargement...",
+  "loadFailed": "Chargement du tableau de bord impossible.",
+  "retry": "Réessayer",
+  "etats": {
+    "DISPONIBLE": "Disponible",
+    "AFFECTE": "Affecté",
+    "EN_MAINTENANCE": "En maintenance",
+    "EN_PANNE": "En panne",
+    "HORS_SERVICE": "Hors service"
+  },
+  "chef": {
+    "subtitle": "Vue d'ensemble de votre parc aujourd'hui.",
+    "kpi": {
+      "vehicules": "Véhicules",
+      "vehiculesHint": "Total du parc",
+      "disponibles": "Disponibles",
+      "disponiblesHint": "Prêts à être affectés",
+      "immobilises": "Immobilisés",
+      "immobilisesHint": "En panne ou en maintenance",
+      "chauffeurs": "Chauffeurs",
+      "chauffeursHint": "{{actifs}} actifs"
+    },
+    "repartitionTitle": "Répartition par état",
+    "repartitionSubtitle": "État actuel des véhicules du parc",
+    "availabilityRate": "Taux de disponibilité",
+    "recentTitle": "Derniers véhicules",
+    "recentEmpty": "Aucun véhicule enregistré.",
+    "seeAll": "Voir tout",
+    "quickTitle": "Actions rapides",
+    "quickVehicules": "Gérer les véhicules",
+    "quickVehiculesHint": "Ajouter, modifier, suivre l'état",
+    "quickChauffeurs": "Gérer les chauffeurs",
+    "quickChauffeursHint": "Consulter l'équipe",
+    "quickProfil": "Mon profil",
+    "quickProfilHint": "Informations et mot de passe"
+  },
+  "chauffeur": {
+    "subtitle": "Voici votre espace chauffeur.",
+    "statusTitle": "Mon compte",
+    "statusActive": "Compte actif",
+    "availableTitle": "Véhicules disponibles",
+    "availableHint": "Véhicules prêts à être affectés",
+    "availableEmpty": "Aucun véhicule disponible pour le moment.",
+    "parcTitle": "État du parc",
+    "profilTitle": "Mon profil",
+    "profilHint": "Mettez à jour vos informations et votre mot de passe.",
+    "profilAction": "Ouvrir mon profil"
+  }
 }

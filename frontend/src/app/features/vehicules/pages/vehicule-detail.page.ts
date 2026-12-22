@@ -2,8 +2,9 @@ import { ChangeDetectionStrategy, Component, effect, inject, input, signal } fro
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { VehiculeDeleteModalComponent } from '../components/vehicule-delete-modal.component';
+import { VehiculeEtatBadgeComponent } from '../components/vehicule-etat-badge.component';
 import { VehiculeFormModalComponent } from '../components/vehicule-form-modal.component';
-import { VehiculeInput } from '../models/vehicule.model';
+import { VehiculeFormResult } from '../models/vehicule.model';
 import { VehiculesStore } from '../store/vehicules.store';
 
 @Component({
@@ -13,6 +14,7 @@ import { VehiculesStore } from '../store/vehicules.store';
     TranslatePipe,
     VehiculeFormModalComponent,
     VehiculeDeleteModalComponent,
+    VehiculeEtatBadgeComponent,
   ],
   templateUrl: './vehicule-detail.page.html',
   styleUrl: './vehicule-detail.page.css',
@@ -53,12 +55,12 @@ export class VehiculeDetailPage {
     this.store.clearError();
   }
 
-  protected onSave(payload: VehiculeInput): void {
+  protected onSave(result: VehiculeFormResult): void {
     const current = this.store.selectedVehicule();
     if (!current) {
       return;
     }
-    this.store.updateVehicule(current.id, payload, () => {
+    this.store.updateVehicule(current.id, result.payload, result.kilometragePhoto, () => {
       this.editModalOpen.set(false);
     });
   }

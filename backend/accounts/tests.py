@@ -127,3 +127,85 @@ class CreateUtilisateurApiTests(TestCase):
         response = self._create(self._token("admin@example.com"), email="CHEF@example.com")
         self.assertEqual(response.status_code, 409)
         self.assertEqual(response.json()["detail"], "Email déjà utilisé.")
+
+
+class ProfileApiTests(TestCase):
+    password = "A-secure-test-password-123"
+
+    @classmethod
+    def setUpTestData(cls):
+        Utilisateur.objects.create_user(
+            email="chauffeur@example.com",
+            password=cls.password,
+            nom="Ben Salem",
+            prenom="Amine",
+            role=Role.objects.get(nom=Role.CHAUFFEUR),
+        )
+        Utilisateur.objects.create_user(
+            email="chef@example.com",
+            password=cls.password,
+            nom="Mansour",
+            prenom="Yasmine",
+            role=Role.objects.get(nom=Role.CHEF_DE_PARC),
+        )
+
+    def _headers(self, email="chauffeur@example.com", password=None):
+        response = self.client.post(
+            "/api/v1/auth/login",
+            data=json.dumps({"email": email, "password": password or self.password}),
+            content_type="application/json",
+        )
+        return {"HTTP_AUTHORIZATION": "Bearer " + response.json()["accessToken"]}
+
+    def _patch(self, body, headers):
+        return self.client.patch(
+            "/api/v1/auth/me", data=json.dumps(body), content_type="application/json", **headers
+        )
+
+    def test_update_profile(self):
+        headers = self._headers()
+        response = self._patch({"nom": " Trabelsi ", "prenom": "Sami"}, headers)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["nom"], "Trabelsi")
+        self.assertEqual(response.json()["prenom"], "Sami")
+        self.assertEqual(response.json()["role"]["nom"], Role.CHAUFFEUR)
+
+        self.assertEqual(self._patch({"nom": ""}, headers).status_code, 400)
+        self.assertEqual(self._patch({"email": "pas-un-email"}, headers).status_code, 400)
+        duplicate = self._patch({"email": "CHEF@example.com"}, headers)
+        self.assertEqual(duplicate.status_code, 409)
+
+    def test_change_password(self):
+        headers = self._headers()
+        url = "/api/v1/auth/me/password"
+
+        wrong = self.client.post(
+            url,
+            data=json.dumps({"ancienMotDePasse": "faux", "nouveauMotDePasse": "Nouveau-mdp-solide-42"}),
+            content_type="application/json",
+            **headers,
+        )
+        self.assertEqual(wrong.status_code, 400)
+        self.assertEqual(wrong.json()["detail"], "Mot de passe actuel incorrect.")
+
+        weak = self.client.post(
+            url,
+            data=json.dumps({"ancienMotDePasse": self.password, "nouveauMotDePasse": "123"}),
+            content_type="application/json",
+            **headers,
+        )
+        self.assertEqual(weak.status_code, 400)
+
+        ok = self.client.post(
+            url,
+            data=json.dumps({"ancienMotDePasse": self.password, "nouveauMotDePasse": "Nouveau-mdp-solide-42"}),
+            content_type="application/json",
+            **headers,
+        )
+        self.assertEqual(ok.status_code, 204)
+        login = self.client.post(
+            "/api/v1/auth/login",
+            data=json.dumps({"email": "chauffeur@example.com", "password": "Nouveau-mdp-solide-42"}),
+            content_type="application/json",
+        )
+        self.assertEqual(login.status_code, 200)

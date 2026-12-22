@@ -1,0 +1,45 @@
+{
+  "navLabel": "Mon profil",
+  "title": "Mon profil",
+  "subtitle": "Consultez et mettez à jour vos informations personnelles.",
+  "card": {
+    "status": "Statut du compte",
+    "active": "Actif",
+    "inactive": "Inactif",
+    "role": "Rôle",
+    "email": "Email",
+    "rights": "Droits d'accès",
+    "noRights": "Aucun droit spécifique"
+  },
+  "info": {
+    "title": "Informations personnelles",
+    "subtitle": "Ces informations apparaissent dans votre espace.",
+    "prenom": "Prénom",
+    "nom": "Nom",
+    "email": "Adresse email",
+    "save": "Enregistrer les modifications",
+    "saving": "Enregistrement...",
+    "success": "Profil mis à jour."
+  },
+  "password": {
+    "title": "Sécurité",
+    "subtitle": "Modifiez votre mot de passe régulièrement.",
+    "current": "Mot de passe actuel",
+    "new": "Nouveau mot de passe",
+    "confirm": "Confirmer le nouveau mot de passe",
+    "show": "Afficher",
+    "hide": "Masquer",
+    "hint": "8 caractères minimum, évitez les mots de passe courants.",
+    "save": "Changer le mot de passe",
+    "saving": "Modification...",
+    "success": "Mot de passe modifié."
+  },
+  "errors": {
+    "required": "Champ requis.",
+    "email": "Email invalide.",
+    "minLength": "8 caractères minimum.",
+    "mismatch": "Les mots de passe ne correspondent pas.",
+    "saveFailed": "Mise à jour impossible.",
+    "passwordFailed": "Modification du mot de passe impossible."
+  }
+}

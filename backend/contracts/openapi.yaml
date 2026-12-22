@@ -65,6 +65,52 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Utilisateur'
+    patch:
+      tags: [Auth]
+      summary: Modifier son profil
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nom: { type: string, minLength: 1 }
+                prenom: { type: string, minLength: 1 }
+                email: { type: string, format: email }
+      responses:
+        '200':
+          description: Profil mis à jour
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Utilisateur'
+        '400':
+          description: Données invalides
+        '409':
+          description: Email déjà utilisé
+
+  /auth/me/password:
+    post:
+      tags: [Auth]
+      summary: Changer son mot de passe
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ancienMotDePasse, nouveauMotDePasse]
+              properties:
+                ancienMotDePasse: { type: string, writeOnly: true }
+                nouveauMotDePasse: { type: string, writeOnly: true }
+      responses:
+        '204':
+          description: Mot de passe modifié
+        '400':
+          description: Mot de passe actuel incorrect ou nouveau mot de passe invalide
 
   /utilisateurs:
     post:
@@ -221,6 +267,10 @@ paths:
           in: query
           description: Filtrer selon la disponibilité du véhicule
           schema: { type: boolean }
+        - name: etat
+          in: query
+          description: Filtrer selon l’état du véhicule
+          schema: { $ref: '#/components/schemas/VehiculeEtat' }
       responses:
         '200':
           description: Liste filtrée des véhicules
@@ -313,9 +363,43 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [disponible]
+                required: [disponible, etat]
                 properties:
                   disponible: { type: boolean }
+                  etat: { $ref: '#/components/schemas/VehiculeEtat' }
+        '404':
+          description: Véhicule introuvable
+
+  /vehicules/{id}/kilometrage-photo:
+    post:
+      tags: [Vehicules]
+      summary: Téléverser la photo du kilométrage
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer, format: int32 }
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [photo]
+              properties:
+                photo: { type: string, format: binary }
+      responses:
+        '200':
+          description: Véhicule mis à jour
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vehicule'
+        '400':
+          description: Photo manquante, invalide ou trop volumineuse
+        '403':
+          description: Accès refusé
         '404':
           description: Véhicule introuvable
 
@@ -559,23 +643,33 @@ components:
             fonction: { type: string }
             disponible: { type: boolean }
 
+    VehiculeEtat:
+      type: string
+      enum: [DISPONIBLE, AFFECTE, EN_MAINTENANCE, EN_PANNE, HORS_SERVICE]
+
     VehiculeInput:
       type: object
-      required: [matricule, marque, modele, date, disponible]
+      required: [matricule, marque, modele, date]
+      description: Fournir etat, ou à défaut disponible (true → DISPONIBLE, false → HORS_SERVICE).
       properties:
         matricule: { type: string }
         marque: { type: string }
         modele: { type: string }
         date: { type: string }
+        etat: { $ref: '#/components/schemas/VehiculeEtat' }
         disponible: { type: boolean }
 
     Vehicule:
       allOf:
         - $ref: '#/components/schemas/VehiculeInput'
         - type: object
-          required: [id]
+          required: [id, etat, disponible]
           properties:
             id: { type: integer, format: int32 }
+            kilometragePhoto:
+              type: string
+              format: uri
+              nullable: true
 
     DashboardSummary:
       type: object
@@ -593,3 +687,7 @@ components:
         totalVehicules: { type: integer, minimum: 0 }
         vehiculesDisponibles: { type: integer, minimum: 0 }
         vehiculesIndisponibles: { type: integer, minimum: 0 }
+        vehiculesParEtat:
+          type: object
+          additionalProperties: { type: integer, minimum: 0 }
+          description: Nombre de véhicules par état (clés de VehiculeEtat)

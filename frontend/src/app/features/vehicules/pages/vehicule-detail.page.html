@@ -52,15 +52,7 @@
         </div>
 
         <div class="mt-5">
-          @if (vehicule.disponible) {
-            <span class="inline-flex items-center rounded-full bg-success-bg px-3 py-1 text-xs font-semibold text-success-text">
-              {{ 'vehicules.status.available' | t }}
-            </span>
-          } @else {
-            <span class="inline-flex items-center rounded-full bg-neutral-bg px-3 py-1 text-xs font-semibold text-neutral-text">
-              {{ 'vehicules.status.unavailable' | t }}
-            </span>
-          }
+          <pp-vehicule-etat-badge [etat]="vehicule.etat" />
         </div>
 
         <div class="mt-6 flex flex-col gap-2.5 border-t border-border-subtle pt-5">
@@ -87,9 +79,8 @@
             <p class="text-xs font-semibold tracking-wider text-subtle uppercase">
               {{ 'vehicules.detail.statusCardTitle' | t }}
             </p>
-            <p class="mt-1 text-lg font-bold text-ink">
-              {{ (vehicule.disponible ? 'vehicules.status.available' : 'vehicules.status.unavailable') | t }}
-            </p>
+            <p class="mt-1 text-lg font-bold text-ink">{{ 'vehicules.etats.' + vehicule.etat | t }}</p>
+            <p class="mt-0.5 text-xs text-muted">{{ 'vehicules.etatHints.' + vehicule.etat | t }}</p>
           </div>
           <button
             type="button"
@@ -125,11 +116,22 @@
             </div>
             <div class="rounded-[10px] bg-surface-subtle p-4">
               <dt class="text-xs font-medium text-muted">{{ 'vehicules.detail.statusLabel' | t }}</dt>
-              <dd class="mt-1 text-sm font-semibold text-ink">
-                {{ (vehicule.disponible ? 'vehicules.status.available' : 'vehicules.status.unavailable') | t }}
+              <dd class="mt-1">
+                <pp-vehicule-etat-badge [etat]="vehicule.etat" />
               </dd>
             </div>
           </dl>
+        </section>
+
+        <section class="rounded-[14px] border border-border bg-surface p-6">
+          <h2 class="mb-4 text-base font-bold text-ink">{{ 'vehicules.detail.photoTitle' | t }}</h2>
+          @if (vehicule.kilometragePhoto; as photo) {
+            <a [href]="photo" target="_blank" rel="noopener" class="block overflow-hidden rounded-[10px] border border-border">
+              <img [src]="photo" [alt]="'vehicules.detail.photoTitle' | t" class="max-h-80 w-full bg-surface-subtle object-contain" />
+            </a>
+          } @else {
+            <p class="rounded-[10px] bg-surface-subtle p-4 text-sm text-muted">{{ 'vehicules.detail.photoEmpty' | t }}</p>
+          }
         </section>
       </div>
     </div>

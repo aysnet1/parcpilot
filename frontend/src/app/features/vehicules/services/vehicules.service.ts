@@ -23,6 +23,9 @@ export class VehiculesService {
     if (typeof filters?.disponible === 'boolean') {
       params = params.set('disponible', String(filters.disponible));
     }
+    if (filters?.etat) {
+      params = params.set('etat', filters.etat);
+    }
     return this.http.get<Vehicule[]>(this.apiUrl, { params });
   }
 
@@ -40,6 +43,12 @@ export class VehiculesService {
 
   update(id: number, payload: VehiculeInput): Observable<Vehicule> {
     return this.http.put<Vehicule>(`${this.apiUrl}/${id}`, payload);
+  }
+
+  uploadKilometragePhoto(id: number, photo: File): Observable<Vehicule> {
+    const body = new FormData();
+    body.append('photo', photo);
+    return this.http.post<Vehicule>(`${this.apiUrl}/${id}/kilometrage-photo`, body);
   }
 
   delete(id: number): Observable<void> {

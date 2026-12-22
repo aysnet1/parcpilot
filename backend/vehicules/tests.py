@@ -1,6 +1,9 @@
 import json
+import shutil
+import tempfile
 
-from django.test import TestCase
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase, override_settings
 
 from accounts.models import Role, Utilisateur
 
@@ -123,7 +126,7 @@ class VehiculesApiTests(TestCase):
 
         etat = self.client.get(f"/api/v1/vehicules/{vehicule.pk}/etat", **headers)
         self.assertEqual(etat.status_code, 200)
-        self.assertEqual(etat.json(), {"disponible": True})
+        self.assertEqual(etat.json(), {"disponible": True, "etat": "DISPONIBLE"})
 
         updated = self.client.put(
             f"/api/v1/vehicules/{vehicule.pk}",
@@ -134,6 +137,7 @@ class VehiculesApiTests(TestCase):
         self.assertEqual(updated.status_code, 200)
         self.assertEqual(updated.json()["modele"], "Expert")
         self.assertFalse(updated.json()["disponible"])
+        self.assertEqual(updated.json()["etat"], "HORS_SERVICE")
 
         deleted = self.client.delete(f"/api/v1/vehicules/{vehicule.pk}", **headers)
         self.assertEqual(deleted.status_code, 204)
@@ -141,6 +145,37 @@ class VehiculesApiTests(TestCase):
         missing = self.client.get(f"/api/v1/vehicules/{vehicule.pk}", **headers)
         self.assertEqual(missing.status_code, 404)
         self.assertEqual(missing.json()["detail"], "Véhicule introuvable.")
+
+    def test_etat_drives_disponible_and_filters(self):
+        headers = self._headers()
+        payload = self._payload(etat="EN_PANNE")
+        payload.pop("disponible")
+        created = self.client.post(
+            "/api/v1/vehicules",
+            data=json.dumps(payload),
+            content_type="application/json",
+            **headers,
+        )
+        self.assertEqual(created.status_code, 201)
+        self.assertEqual(created.json()["etat"], "EN_PANNE")
+        self.assertFalse(created.json()["disponible"])
+
+        Vehicule.objects.create(**self._payload(matricule="111 TUN 2222"))
+
+        filtered = self.client.get("/api/v1/vehicules?etat=EN_PANNE", **headers)
+        self.assertEqual([v["matricule"] for v in filtered.json()], ["214 TUN 4821"])
+
+        invalid_filter = self.client.get("/api/v1/vehicules?etat=CASSE", **headers)
+        self.assertEqual(invalid_filter.status_code, 400)
+
+        invalid_etat = self.client.put(
+            f"/api/v1/vehicules/{created.json()['id']}",
+            data=json.dumps(self._payload(etat="CASSE")),
+            content_type="application/json",
+            **headers,
+        )
+        self.assertEqual(invalid_etat.status_code, 400)
+        self.assertEqual(invalid_etat.json()["detail"], "État invalide.")
 
     def test_chauffeur_cannot_mutate_vehicules(self):
         headers = self._headers("chauffeur@example.com")
@@ -160,3 +195,55 @@ class VehiculesApiTests(TestCase):
 
         delete_response = self.client.delete(f"/api/v1/vehicules/{vehicule.pk}", **headers)
         self.assertEqual(delete_response.status_code, 403)
+
+    def test_upload_kilometrage_photo(self):
+        media_root = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, media_root, ignore_errors=True)
+        headers = self._headers()
+        vehicule = Vehicule.objects.create(**self._payload())
+        url = f"/api/v1/vehicules/{vehicule.pk}/kilometrage-photo"
+
+        with override_settings(MEDIA_ROOT=media_root):
+            self.assertIsNone(self.client.get(f"/api/v1/vehicules/{vehicule.pk}", **headers).json()["kilometragePhoto"])
+
+            missing = self.client.post(url, **headers)
+            self.assertEqual(missing.status_code, 400)
+
+            invalid = self.client.post(
+                url,
+                {"photo": SimpleUploadedFile("km.txt", b"texte", content_type="text/plain")},
+                **headers,
+            )
+            self.assertEqual(invalid.status_code, 400)
+
+            uploaded = self.client.post(
+                url,
+                {"photo": SimpleUploadedFile("km.png", b"\x89PNG\r\n", content_type="image/png")},
+                **headers,
+            )
+            self.assertEqual(uploaded.status_code, 200)
+            self.assertIn("/media/vehicules/kilometrage/", uploaded.json()["kilometragePhoto"])
+
+            forbidden = self.client.post(
+                url,
+                {"photo": SimpleUploadedFile("km.png", b"\x89PNG\r\n", content_type="image/png")},
+                **self._headers("chauffeur@example.com"),
+            )
+            self.assertEqual(forbidden.status_code, 403)
+
+            self.assertEqual(self.client.delete(f"/api/v1/vehicules/{vehicule.pk}", **headers).status_code, 204)
+
+    def test_dashboard_summary(self):
+        self.assertEqual(self.client.get("/api/v1/dashboard/summary").status_code, 401)
+        Vehicule.objects.create(**self._payload())
+        Vehicule.objects.create(**self._payload(matricule="111 TUN 2222", etat="EN_PANNE"))
+
+        for email in ("chef@example.com", "chauffeur@example.com"):
+            response = self.client.get("/api/v1/dashboard/summary", **self._headers(email))
+            self.assertEqual(response.status_code, 200)
+            data = response.json()
+            self.assertEqual(data["totalVehicules"], 2)
+            self.assertEqual(data["vehiculesDisponibles"], 1)
+            self.assertEqual(data["vehiculesIndisponibles"], 1)
+            self.assertEqual(data["vehiculesParEtat"]["EN_PANNE"], 1)
+            self.assertEqual(data["totalChauffeurs"], 1)

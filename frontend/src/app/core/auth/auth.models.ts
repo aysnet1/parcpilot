@@ -49,3 +49,14 @@ export interface LoginResponse {
   accessToken: string;
   user: UtilisateurDto;
 }
+
+export interface ProfileUpdateRequest {
+  nom: string;
+  prenom: string;
+  email: string;
+}
+
+export interface PasswordChangeRequest {
+  ancienMotDePasse: string;
+  nouveauMotDePasse: string;
+}

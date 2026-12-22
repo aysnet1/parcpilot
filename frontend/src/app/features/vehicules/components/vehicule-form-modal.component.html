@@ -1,8 +1,8 @@
-<div class="fixed inset-0 z-50 flex items-center justify-center bg-ink/45 p-4 backdrop-blur-[1px]">
+<div class="fixed inset-0 z-50 flex overflow-y-auto bg-ink/45 p-4 backdrop-blur-[1px]">
   <div
     role="dialog"
     aria-modal="true"
-    class="w-full max-w-xl rounded-2xl border border-border bg-surface p-6 shadow-xl"
+    class="m-auto w-full max-w-xl rounded-2xl border border-border bg-surface p-6 shadow-xl"
   >
     <div class="mb-5 flex items-start justify-between gap-4">
       <div>
@@ -73,13 +73,17 @@
           <label for="vehicule-marque" class="mb-1.5 block text-sm font-medium text-ink">
             {{ 'vehicules.form.marqueLabel' | t }}
           </label>
-          <input
+          <select
             id="vehicule-marque"
-            type="text"
             formControlName="marque"
-            [placeholder]="'vehicules.form.marquePlaceholder' | t"
+            (change)="onMarqueChange()"
             class="w-full rounded-[10px] border border-border bg-surface-subtle px-3.5 py-2.5 text-sm text-ink outline-none transition-colors focus:border-primary focus:bg-surface"
-          />
+          >
+            <option value="" disabled>{{ 'vehicules.form.marquePlaceholder' | t }}</option>
+            @for (marque of marques(); track marque) {
+              <option [value]="marque">{{ marque }}</option>
+            }
+          </select>
           @if (form.controls.marque.touched && form.controls.marque.errors) {
             <p class="mt-1 text-xs font-medium text-danger">
               {{ 'vehicules.errors.marqueRequired' | t }}
@@ -91,13 +95,16 @@
           <label for="vehicule-modele" class="mb-1.5 block text-sm font-medium text-ink">
             {{ 'vehicules.form.modeleLabel' | t }}
           </label>
-          <input
+          <select
             id="vehicule-modele"
-            type="text"
             formControlName="modele"
-            [placeholder]="'vehicules.form.modelePlaceholder' | t"
             class="w-full rounded-[10px] border border-border bg-surface-subtle px-3.5 py-2.5 text-sm text-ink outline-none transition-colors focus:border-primary focus:bg-surface"
-          />
+          >
+            <option value="" disabled>{{ 'vehicules.form.modelePlaceholder' | t }}</option>
+            @for (modele of modeles(); track modele) {
+              <option [value]="modele">{{ modele }}</option>
+            }
+          </select>
           @if (form.controls.modele.touched && form.controls.modele.errors) {
             <p class="mt-1 text-xs font-medium text-danger">
               {{ 'vehicules.errors.modeleRequired' | t }}
@@ -106,14 +113,66 @@
         </div>
       </div>
 
-      <label class="flex cursor-pointer items-center gap-2.5 rounded-[10px] border border-border bg-surface-subtle px-3.5 py-3 text-sm font-medium text-ink">
-        <input
-          type="checkbox"
-          formControlName="disponible"
-          class="h-4 w-4 rounded border-border accent-primary"
-        />
-        <span>{{ 'vehicules.form.disponibleLabel' | t }}</span>
-      </label>
+      <div>
+        <span class="mb-1.5 block text-sm font-medium text-ink">
+          {{ 'vehicules.form.photoLabel' | t }}
+        </span>
+        <div class="flex items-center gap-4 rounded-[10px] border border-dashed border-border bg-surface-subtle p-3.5">
+          <div class="flex h-20 w-28 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-surface">
+            @if (photoPreview() ?? existingPhoto(); as src) {
+              <img [src]="src" [alt]="'vehicules.form.photoLabel' | t" class="h-full w-full object-cover" />
+            } @else {
+              <svg class="h-8 w-8 text-subtle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M4 7h3l2-3h6l2 3h3v12H4V7Z" stroke-linejoin="round" />
+                <circle cx="12" cy="13" r="3.5" />
+              </svg>
+            }
+          </div>
+          <div class="min-w-0 flex-1">
+            <p class="truncate text-sm font-medium text-ink">
+              {{ photoFile()?.name ?? ((existingPhoto() ? 'vehicules.form.photoCurrent' : 'vehicules.form.photoEmpty') | t) }}
+            </p>
+            <p class="mt-0.5 text-xs text-muted">{{ 'vehicules.form.photoHint' | t }}</p>
+            <div class="mt-2 flex flex-wrap gap-2">
+              <label
+                for="vehicule-photo"
+                class="cursor-pointer rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:bg-border-subtle"
+              >
+                {{ ((photoFile() || existingPhoto()) ? 'vehicules.form.photoReplace' : 'vehicules.form.photoChoose') | t }}
+              </label>
+              @if (photoFile()) {
+                <button
+                  type="button"
+                  (click)="clearPhoto()"
+                  class="rounded-lg px-3 py-1.5 text-xs font-semibold text-danger transition-colors hover:bg-danger-bg"
+                >
+                  {{ 'vehicules.form.photoRemove' | t }}
+                </button>
+              }
+            </div>
+            <input
+              id="vehicule-photo"
+              type="file"
+              accept="image/*"
+              capture="environment"
+              class="sr-only"
+              (change)="onPhotoSelected($event)"
+            />
+          </div>
+        </div>
+        @if (photoError(); as error) {
+          <p class="mt-1 text-xs font-medium text-danger">{{ error | t }}</p>
+        } @else if (photoTouched() && photoRequired() && !photoFile()) {
+          <p class="mt-1 text-xs font-medium text-danger">{{ 'vehicules.errors.photoRequired' | t }}</p>
+        }
+      </div>
+
+      <div>
+        <label for="vehicule-etat" class="mb-1.5 block text-sm font-medium text-ink">
+          {{ 'vehicules.form.etatLabel' | t }}
+        </label>
+        <pp-vehicule-etat-select triggerId="vehicule-etat" formControlName="etat" />
+      </div>
 
       <div class="flex items-center justify-end gap-3 border-t border-border-subtle pt-4">
         <button

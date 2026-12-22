@@ -8,6 +8,7 @@
     "logout": "Déconnexion"
   },
   "common": {
-    "scaffoldPlaceholder": "Module prêt pour le développement Scrum."
+    "scaffoldPlaceholder": "Module prêt pour le développement Scrum.",
+    "close": "Fermer"
   }
 }
