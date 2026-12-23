@@ -1,0 +1,75 @@
+@let driver = store.drivers()[0];
+<nav class="mb-2 text-[13px] text-muted">
+  <a routerLink="/chauffeurs" class="hover:text-primary">{{ 'chauffeurs.title' | t }}</a>
+  @if (driver && !store.error() && !store.loading()) { / {{ driver.prenom }} {{ driver.nom }} }
+</nav>
+<header class="mb-5 flex flex-wrap items-start justify-between gap-3">
+  <div>
+    <h1 class="text-[28px] font-bold leading-tight">{{ 'chauffeurs.detail' | t }}</h1>
+    <p class="mt-1 text-sm text-muted">{{ 'chauffeurs.detailHint' | t }}</p>
+  </div>
+  <a class="rounded-control border border-border bg-surface px-4 py-2.5 text-sm font-medium hover:text-primary" routerLink="/chauffeurs">
+    {{ 'chauffeurs.back' | t }}
+  </a>
+</header>
+@if (store.error()) {
+  <p role="alert" class="text-sm text-danger">{{ store.error() | t }}
+    <button class="ms-2 text-primary underline" (click)="load()">{{ 'chauffeurs.retry' | t }}</button>
+  </p>
+} @else if (store.loading()) {
+  <p role="status" class="text-sm text-muted">{{ 'chauffeurs.loading' | t }}</p>
+} @else if (driver) {
+  @let status = (driver.disponible ? 'chauffeurs.available' : 'chauffeurs.unavailable') | t;
+  <div class="grid items-start gap-5 xl:grid-cols-[340px_1fr]">
+    <aside class="rounded-card border border-border bg-surface px-6 py-8 text-center">
+      <div aria-hidden="true" class="mx-auto grid size-23 place-items-center rounded-full bg-success-bg text-[28px] font-bold uppercase">
+        {{ driver.prenom[0] }}{{ driver.nom[0] }}
+      </div>
+      <h2 class="mt-4 text-[21px] font-bold">{{ driver.prenom }} {{ driver.nom }}</h2>
+      <p class="text-[13px] text-muted">{{ code(driver.id) }} @if (driver.grade) { · {{ driver.grade }} }</p>
+      <span class="mt-4 inline-block min-w-29 rounded-full px-3 py-1 text-[11px] font-medium"
+        [class]="driver.disponible ? 'bg-success-bg text-success-text' : 'bg-neutral-bg text-neutral-text'">{{ status }}</span>
+      <div class="mt-6 flex flex-wrap justify-center gap-2 border-t border-border pt-5 text-sm font-medium">
+        <button class="rounded-control border border-border px-4 py-2.5 hover:bg-surface-subtle"
+          (click)="store.open({ mode: 'edit', driver })">{{ 'chauffeurs.edit' | t }}</button>
+        <button class="rounded-control border border-danger/30 px-4 py-2.5 text-danger hover:bg-danger-bg"
+          (click)="store.open({ mode: 'deactivate', driver })">{{ 'chauffeurs.deactivate' | t }}</button>
+      </div>
+    </aside>
+    <div class="grid min-w-0 gap-5">
+      <section>
+        <h2>{{ 'chauffeurs.summary' | t }}</h2>
+        <p>{{ 'chauffeurs.summaryHint' | t }}</p>
+        <dl class="grid gap-3 sm:grid-cols-3">
+          <div><dt>{{ 'chauffeurs.code' | t }}</dt><dd>{{ code(driver.id) }}</dd></div>
+          <div><dt>{{ 'chauffeurs.grade' | t }}</dt><dd>{{ driver.grade || ('chauffeurs.emptyValue' | t) }}</dd></div>
+          <div><dt>{{ 'chauffeurs.status' | t }}</dt>
+            <dd [class]="driver.disponible ? 'text-success-text' : 'text-neutral-text'">{{ status }}</dd>
+          </div>
+        </dl>
+      </section>
+      <section>
+        <h2>{{ 'chauffeurs.personal' | t }}</h2>
+        <p>{{ 'chauffeurs.personalHint' | t }}</p>
+        <dl class="grid gap-x-8 sm:grid-cols-2">
+          <div><dt>{{ 'chauffeurs.fullName' | t }}</dt><dd>{{ driver.prenom }} {{ driver.nom }}</dd></div>
+          <div><dt>{{ 'chauffeurs.cin' | t }}</dt><dd>{{ driver.cin || ('chauffeurs.emptyValue' | t) }}</dd></div>
+          <div><dt>{{ 'chauffeurs.email' | t }}</dt><dd>{{ driver.email }}</dd></div>
+          <div><dt>{{ 'chauffeurs.code' | t }}</dt><dd>{{ code(driver.id) }}</dd></div>
+        </dl>
+      </section>
+      <section>
+        <h2>{{ 'chauffeurs.professional' | t }}</h2>
+        <p>{{ 'chauffeurs.professionalHint' | t }}</p>
+        <dl class="grid gap-x-8 sm:grid-cols-2">
+          <div><dt>{{ 'chauffeurs.grade' | t }}</dt><dd>{{ driver.grade || ('chauffeurs.emptyValue' | t) }}</dd></div>
+          <div><dt>{{ 'chauffeurs.job' | t }}</dt><dd>{{ driver.fonction || ('chauffeurs.emptyValue' | t) }}</dd></div>
+        </dl>
+      </section>
+    </div>
+  </div>
+}
+@if (store.dialog(); as action) {
+  <pp-chauffeur-dialog [action]="action" [busy]="store.saving()" [error]="store.dialogError()"
+    (cancel)="store.dialog.set(null)" (save)="store.save($event)" (deactivate)="store.deactivate()" />
+}

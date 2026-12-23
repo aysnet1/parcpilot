@@ -6,4 +6,9 @@ export const CHAUFFEURS_ROUTES: Routes = [
     loadComponent: () =>
       import('./pages/chauffeurs-list.page').then((m) => m.ChauffeursListPage),
   },
+  {
+    path: ':id',
+    loadComponent: () =>
+      import('./pages/chauffeur-detail.page').then((m) => m.ChauffeurDetailPage),
+  },
 ];

@@ -1,0 +1,97 @@
+@let dialog = action();
+<dialog #modal aria-labelledby="dialog-title"
+  class="m-auto w-[calc(100%-2rem)] rounded-modal bg-surface p-6 text-ink shadow-2xl backdrop:bg-login-navy/45"
+  [class.max-w-md]="dialog.mode === 'deactivate'" [class.max-w-xl]="dialog.mode !== 'deactivate'"
+  (cancel)="$event.preventDefault(); !busy() && cancel.emit()">
+  @if (dialog.mode === 'deactivate') {
+    <div aria-hidden="true" class="mb-3 grid size-13 place-items-center rounded-full bg-danger-bg text-2xl font-bold text-danger">!</div>
+    <h2 id="dialog-title" class="text-lg font-bold">{{ 'chauffeurs.confirm' | t }}</h2>
+    <p class="mt-2 text-sm text-muted">
+      {{ 'chauffeurs.confirmIntro' | t }}
+      <strong>{{ dialog.driver.prenom }} {{ dialog.driver.nom }}</strong>
+      ({{ code(dialog.driver.id) }}){{ 'chauffeurs.confirmEnd' | t }}
+    </p>
+  } @else {
+    <header class="-mx-6 mb-5 flex items-center justify-between border-b border-border px-6 pb-5">
+      <h2 id="dialog-title" class="text-lg font-bold">
+        {{ (dialog.mode === 'edit' ? 'chauffeurs.editTitle' : 'chauffeurs.add') | t }}
+      </h2>
+      <button type="button" class="px-2 text-xl text-muted hover:text-ink" [disabled]="busy()"
+        [attr.aria-label]="'chauffeurs.close' | t" (click)="cancel.emit()">×</button>
+    </header>
+    <form id="driver-form" [formGroup]="form" (ngSubmit)="submit()">
+      <fieldset [disabled]="busy()" class="grid gap-4 sm:grid-cols-2">
+        <label>{{ 'chauffeurs.firstName' | t }} *
+          <input formControlName="prenom" autocomplete="given-name" maxlength="150" required />
+        </label>
+        <label>{{ 'chauffeurs.lastName' | t }} *
+          <input formControlName="nom" autocomplete="family-name" maxlength="150" required />
+        </label>
+        <label>{{ 'chauffeurs.cin' | t }} *
+          <input formControlName="cin" inputmode="numeric" maxlength="8" required
+            [placeholder]="'chauffeurs.cinHint' | t" />
+          @if (form.controls.cin.touched && form.controls.cin.invalid) {
+            <small class="text-danger">{{ 'chauffeurs.cinHint' | t }}</small>
+          }
+        </label>
+        <label>{{ 'chauffeurs.email' | t }} *
+          <input type="email" formControlName="email" autocomplete="email" maxlength="254" required />
+          @if (form.controls.email.touched && form.controls.email.invalid) {
+            <small class="text-danger">{{ 'chauffeurs.invalidEmail' | t }}</small>
+          }
+        </label>
+        <label>{{ 'chauffeurs.grade' | t }}
+          <input formControlName="grade" maxlength="150" list="grades" />
+          <datalist id="grades">
+            <option [value]="'chauffeurs.driver' | t"></option>
+            <option [value]="'chauffeurs.principal' | t"></option>
+          </datalist>
+        </label>
+        <label>{{ 'chauffeurs.job' | t }}
+          <input formControlName="fonction" maxlength="150" />
+        </label>
+        <label>{{ 'chauffeurs.status' | t }} *
+          <select formControlName="disponible">
+            <option [ngValue]="true">{{ 'chauffeurs.available' | t }}</option>
+            <option [ngValue]="false">{{ 'chauffeurs.unavailable' | t }}</option>
+          </select>
+        </label>
+        @if (dialog.mode === 'create' && role() === 'SUPER_ADMIN') {
+          <label>{{ 'chauffeurs.password' | t }}
+            <input type="password" formControlName="motDePasse" autocomplete="new-password"
+              [placeholder]="'chauffeurs.passwordHint' | t" />
+          </label>
+        }
+        @if (dialog.mode === 'create' && !form.controls.motDePasse.value) {
+          <p class="text-xs text-muted sm:col-span-2">{{ 'chauffeurs.noPassword' | t }}</p>
+        }
+      </fieldset>
+      @if (form.invalid && submitted()) {
+        <p role="alert" class="mt-3 text-sm text-danger">{{ 'chauffeurs.checkFields' | t }}</p>
+      }
+    </form>
+  }
+  @if (error()) {
+    <p role="alert" class="mt-3 text-sm text-danger">{{ error() | t }}</p>
+  }
+  <footer class="mt-6 flex justify-end gap-2.5 text-sm font-semibold">
+    <button type="button" [disabled]="busy()" (click)="cancel.emit()"
+      class="rounded-control border border-border px-4 py-2.5 hover:bg-surface-subtle">
+      {{ 'chauffeurs.cancel' | t }}
+    </button>
+    @if (dialog.mode === 'deactivate') {
+      <button type="button" [disabled]="busy()" (click)="deactivate.emit()"
+        class="flex items-center gap-2 rounded-control bg-danger px-4 py-2.5 text-white hover:brightness-95">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/>
+        </svg>
+        {{ 'chauffeurs.deactivate' | t }}
+      </button>
+    } @else {
+      <button type="submit" form="driver-form" [disabled]="busy()"
+        class="rounded-control bg-primary px-4 py-2.5 text-white hover:bg-primary-hover">
+        {{ 'chauffeurs.save' | t }}
+      </button>
+    }
+  </footer>
+</dialog>

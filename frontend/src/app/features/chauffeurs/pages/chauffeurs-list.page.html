@@ -1,3 +1,128 @@
-<section class="rounded-2xl border border-border bg-surface p-8">
-  <h1 class="text-2xl font-bold text-ink">{{ "chauffeurs.title" | t }}</h1>
-</section>
+<header class="mb-5 flex flex-wrap items-start justify-between gap-3">
+  <div>
+    <h1 class="text-[28px] font-bold leading-tight">{{ 'chauffeurs.title' | t }}</h1>
+    <p class="mt-1 text-sm text-muted">{{ 'chauffeurs.subtitle' | t }}</p>
+  </div>
+  <button type="button" class="flex items-center gap-2 rounded-control bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-hover"
+    [disabled]="store.loading() || !!store.error()" (click)="store.open({ mode: 'create', driver: null })">
+    <span aria-hidden="true" class="text-xl leading-none">+</span>{{ 'chauffeurs.add' | t }}
+  </button>
+</header>
+
+@if (store.loading()) {
+  <p role="status" class="text-sm text-muted">{{ 'chauffeurs.loading' | t }}</p>
+} @else if (store.error()) {
+  <p role="alert" class="text-sm text-danger">{{ store.error() | t }}
+    <button class="ms-2 text-primary underline" (click)="store.load()">{{ 'chauffeurs.retry' | t }}</button>
+  </p>
+} @else {
+  <section class="mb-6 grid max-w-[832px] gap-4 md:grid-cols-3">
+    @for (metric of metrics(); track metric.key) {
+      <article class="rounded-card border border-border bg-surface p-5">
+        <h2 class="flex items-center gap-3 text-[13px]">
+          <svg class="text-primary" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <circle cx="12" cy="7" r="4.5"/><path d="M3.5 22a8.5 8.5 0 0 1 17 0"/>
+          </svg>
+          {{ 'chauffeurs.' + metric.key | t }}
+        </h2>
+        <p class="mt-2 text-[32px] font-bold leading-tight">{{ metric.value }}</p>
+        <p class="mt-1 text-xs text-muted">{{ 'chauffeurs.' + metric.key + 'Hint' | t }}</p>
+      </article>
+    }
+  </section>
+
+  <section class="mb-5 flex flex-wrap items-center gap-3.5 text-sm">
+    <label class="relative w-full max-w-[370px]">
+      <svg class="absolute start-3.5 top-3.5 text-muted" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+      </svg>
+      <input #query type="search" class="w-full ps-11" [placeholder]="'chauffeurs.search' | t"
+        [attr.aria-label]="'chauffeurs.search' | t" [value]="store.query()" (input)="store.query.set(query.value)" />
+    </label>
+    <select #status [attr.aria-label]="'chauffeurs.status' | t" [value]="store.status()" (change)="store.status.set(status.value)">
+      <option value="">{{ 'chauffeurs.allStatuses' | t }}</option>
+      <option value="true">{{ 'chauffeurs.available' | t }}</option>
+      <option value="false">{{ 'chauffeurs.unavailable' | t }}</option>
+    </select>
+    <select #grade [attr.aria-label]="'chauffeurs.grade' | t" [value]="store.grade()" (change)="store.grade.set(grade.value)">
+      <option value="">{{ 'chauffeurs.allGrades' | t }}</option>
+      @for (value of store.grades(); track value) { <option [value]="value">{{ value }}</option> }
+    </select>
+    <button class="ms-auto text-[13px] text-primary hover:underline" (click)="store.reset()">{{ 'chauffeurs.reset' | t }}</button>
+  </section>
+
+  @let rows = store.filtered();
+  <section class="rounded-card border border-border bg-surface p-5">
+    <header class="mb-5 flex flex-wrap items-start justify-between gap-2">
+      <div>
+        <h2 class="text-[17px] font-semibold">{{ 'chauffeurs.list' | t }}</h2>
+        <p class="mt-1 text-xs text-muted">{{ 'chauffeurs.listHint' | t }}</p>
+      </div>
+      <p aria-live="polite" class="text-xs text-muted">{{ rows.length }}
+        {{ (rows.length === 1 ? 'chauffeurs.result' : 'chauffeurs.results') | t }}
+      </p>
+    </header>
+    <div class="overflow-x-auto" (scroll)="menu.set(null)">
+      <table class="w-full min-w-[760px] text-start text-[13px]">
+        <thead class="border-y border-border text-[11px] font-semibold tracking-wider text-muted uppercase">
+          <tr>
+            @for (key of ['driver', 'cin', 'email', 'grade', 'status']; track key) {
+              <th scope="col">{{ 'chauffeurs.' + key | t }}</th>
+            }
+            <th scope="col"><span class="sr-only">{{ 'chauffeurs.actions' | t }}</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (driver of rows; track driver.id) {
+            <tr class="border-b border-border-subtle even:bg-surface-subtle/60 hover:bg-primary-soft/40">
+              <td>
+                <a [routerLink]="[driver.id]" class="flex items-center gap-3 hover:text-primary">
+                  <span aria-hidden="true" class="grid size-10 shrink-0 place-items-center rounded-full text-xs font-semibold uppercase"
+                    [class]="driver.disponible ? 'bg-success-bg' : 'bg-primary-soft'">{{ driver.prenom[0] }}{{ driver.nom[0] }}</span>
+                  <span><strong class="font-semibold">{{ driver.prenom }} {{ driver.nom }}</strong>
+                    <small class="block text-muted">{{ code(driver.id) }}</small>
+                  </span>
+                </a>
+              </td>
+              <td>{{ driver.cin || ('chauffeurs.emptyValue' | t) }}</td>
+              <td>{{ driver.email }}</td>
+              <td>{{ driver.grade || ('chauffeurs.emptyValue' | t) }}</td>
+              <td>
+                <span class="inline-block min-w-29 rounded-full px-3 py-1 text-center text-[11px] font-medium"
+                  [class]="driver.disponible ? 'bg-success-bg text-success-text' : 'bg-neutral-bg text-neutral-text'">
+                  {{ (driver.disponible ? 'chauffeurs.available' : 'chauffeurs.unavailable') | t }}
+                </span>
+              </td>
+              <td class="text-end">
+                <button (click)="toggleMenu($event, driver)" class="rounded-lg px-3 py-2 text-lg font-bold tracking-widest text-muted hover:bg-primary-soft"
+                  [attr.aria-label]="('chauffeurs.actions' | t) + ' ' + driver.prenom + ' ' + driver.nom"
+                  [attr.aria-expanded]="menu()?.driver?.id === driver.id">···</button>
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="6" class="text-center text-muted">
+              {{ (store.drivers().length ? 'chauffeurs.noResult' : 'chauffeurs.empty') | t }}
+            </td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="mt-2 text-[11px] text-muted">{{ 'chauffeurs.showing' | t }} {{ rows.length }}
+      {{ 'chauffeurs.of' | t }} {{ store.drivers().length }}</p>
+  </section>
+
+  @if (menu(); as selected) {
+    <div class="fixed z-10 grid min-w-44 rounded-xl border border-border bg-surface p-1.5 text-sm shadow-lg"
+      [style.top.px]="selected.top" [style.right.px]="selected.right">
+      <a class="rounded-lg px-3 py-2.5 hover:bg-surface-subtle" [routerLink]="[selected.driver.id]">{{ 'chauffeurs.view' | t }}</a>
+      <button class="rounded-lg px-3 py-2.5 text-start hover:bg-surface-subtle"
+        (click)="store.open({ mode: 'edit', driver: selected.driver })">{{ 'chauffeurs.edit' | t }}</button>
+      <button class="rounded-lg px-3 py-2.5 text-start text-danger hover:bg-danger-bg"
+        (click)="store.open({ mode: 'deactivate', driver: selected.driver })">{{ 'chauffeurs.deactivate' | t }}</button>
+    </div>
+  }
+}
+@if (store.dialog(); as action) {
+  <pp-chauffeur-dialog [action]="action" [busy]="store.saving()" [error]="store.dialogError()"
+    (cancel)="store.dialog.set(null)" (save)="store.save($event)" (deactivate)="store.deactivate()" />
+}

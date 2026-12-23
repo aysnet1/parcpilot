@@ -154,6 +154,10 @@ paths:
                 $ref: '#/components/schemas/DashboardSummary'
 
   /chauffeurs:
+    description: >
+      Gestion des chauffeurs actifs par SUPER_ADMIN, CHEF_DE_PARC, DIRECTEUR
+      et DIRECTEUR_LOGISTIQUE. Les comptes sans fiche sont indisponibles
+      et présentent un CIN vide jusqu’à la première modification.
     get:
       tags: [Chauffeurs]
       summary: Lister, rechercher et filtrer les chauffeurs
@@ -161,7 +165,7 @@ paths:
       parameters:
         - name: q
           in: query
-          description: Rechercher par nom ou par CIN
+          description: Rechercher par nom, prénom ou CIN
           schema: { type: string }
         - name: disponible
           in: query
@@ -179,9 +183,15 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/Chauffeur'
+        '400': { description: Filtre de disponibilité invalide }
+        '401': { description: Jeton manquant ou invalide }
+        '403': { description: Accès refusé }
     post:
       tags: [Chauffeurs]
       summary: Ajouter un chauffeur
+      description: >
+        Le mot de passe initial est réservé au SUPER_ADMIN.
+        Sans mot de passe, le profil est créé sans accès à la connexion.
       security: [{ bearerAuth: [] }]
       requestBody:
         required: true
@@ -196,6 +206,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Chauffeur'
+        '400': { description: Données invalides }
+        '401': { description: Jeton manquant ou invalide }
+        '403': { description: Accès refusé }
+        '409': { description: Adresse e-mail ou CIN déjà utilisé }
 
   /chauffeurs/{id}:
     parameters:
@@ -214,11 +228,14 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Chauffeur'
+        '401': { description: Jeton manquant ou invalide }
+        '403': { description: Accès refusé }
         '404':
           description: Chauffeur introuvable
     put:
       tags: [Chauffeurs]
       summary: Modifier le profil d’un chauffeur
+      description: Le mot de passe ne peut pas être modifié ici.
       security: [{ bearerAuth: [] }]
       requestBody:
         required: true
@@ -233,6 +250,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Chauffeur'
+        '400': { description: Données invalides }
+        '401': { description: Jeton manquant ou invalide }
+        '403': { description: Accès refusé }
+        '409': { description: Adresse e-mail ou CIN déjà utilisé }
         '404':
           description: Chauffeur introuvable
 
@@ -240,7 +261,7 @@ paths:
     post:
       tags: [Chauffeurs]
       summary: Désactiver un chauffeur
-      description: Passe le champ Utilisateur.actif à false.
+      description: Désactive le compte, rend le chauffeur indisponible et le retire de la liste active.
       security: [{ bearerAuth: [] }]
       parameters:
         - name: id
@@ -250,6 +271,8 @@ paths:
       responses:
         '204':
           description: Chauffeur désactivé
+        '401': { description: Jeton manquant ou invalide }
+        '403': { description: Accès refusé }
         '404':
           description: Chauffeur introuvable
 
@@ -627,9 +650,13 @@ components:
         - type: object
           required: [cin, disponible]
           properties:
-            cin: { type: string }
-            grade: { type: string }
-            fonction: { type: string }
+            actif: { const: true }
+            nom: { type: string, minLength: 1, maxLength: 150 }
+            prenom: { type: string, minLength: 1, maxLength: 150 }
+            email: { type: string, format: email, maxLength: 254 }
+            cin: { type: string, pattern: '^[0-9]{8}$' }
+            grade: { type: string, maxLength: 150 }
+            fonction: { type: string, maxLength: 150 }
             disponible: { type: boolean }
 
     Chauffeur:
