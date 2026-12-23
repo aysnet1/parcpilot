@@ -3,7 +3,8 @@ from django.http import HttpResponse, JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 
 from accounts.auth import authenticate_bearer_token, read_json_body
-from accounts.models import Role, Utilisateur
+from accounts.models import Role
+from chauffeurs.models import Chauffeur
 
 from .models import Vehicule
 
@@ -213,9 +214,9 @@ def dashboard_summary(request):
     if authenticated is None:
         return JsonResponse({"detail": "Jeton invalide."}, status=401)
 
-    chauffeurs = Utilisateur.objects.filter(role__nom=Role.CHAUFFEUR)
+    chauffeurs = Chauffeur.active_users()
     total_chauffeurs = chauffeurs.count()
-    chauffeurs_disponibles = chauffeurs.filter(actif=True).count()
+    chauffeurs_disponibles = chauffeurs.filter(chauffeur__disponible=True).count()
 
     par_etat = {etat: 0 for etat in Vehicule.Etat.values}
     for row in Vehicule.objects.values("etat").annotate(total=Count("id")):

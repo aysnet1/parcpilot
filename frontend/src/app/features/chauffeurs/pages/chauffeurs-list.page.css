@@ -1,0 +1,14 @@
+button:enabled, select { cursor: pointer; }
+input, select {
+  height: 2.875rem;
+  max-width: 100%;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  outline-color: var(--color-primary);
+  padding-inline-end: 1rem;
+}
+select { min-width: 10.5rem; padding-inline-start: 1rem; }
+th { text-align: start; height: 3rem; font-weight: 600; }
+td { height: 3.8rem; padding-block: 0.6rem; }
+td:not(:last-child) { padding-inline-end: 1rem; max-width: 15rem; overflow-wrap: anywhere; }
